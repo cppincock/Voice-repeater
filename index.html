@@ -75,6 +75,53 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #
 .card { background: #1b1b1b; border: 1px solid #444; border-radius: 14px; padding: 18px; max-width: 420px; width: 100%; }
 .card p { margin: 0 0 8px; font-size: 16px; line-height: 1.4; }
 .card .actions button { flex: 1 1 auto; font-size: 16px; padding: 12px; }
+/* ---------- v2 additions ---------- */
+#bMode { font-size: 13px !important; font-weight: 700; }
+#bMode.practice { background: #0b3a7a !important; border-color: #3a7bff !important; }
+#strip { flex: 0 0 auto; background: #0c0c0c; border-top: 1px solid #333; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+#strip .sr { display: flex; gap: 5px; margin: 4px 0; align-items: center; }
+#strip button { flex: 1; padding: 9px 2px; font-size: 14px; min-width: 0; }
+#strip button.sel { background: #0b3a7a; border-color: #3a7bff; }
+#strip .lbl { font-size: 11px; color: #999; width: 34px; flex: 0 0 34px; text-align: center; }
+#loopInfo { font-size: 12px; color: #bbb; text-align: center; font-variant-numeric: tabular-nums; }
+#lyrPanel { position: absolute; left: 30px; right: 30px; top: 108px; max-height: 32%; overflow: hidden; text-align: center;
+  font-size: 19px; line-height: 1.35; color: #eee; text-shadow: 0 1px 3px #000; pointer-events: none; }
+#lyrPanel .cur { color: #ffe17a; font-weight: 700; }
+#lyrPanel .dim { color: #888; font-size: 15px; }
+#ytBox { position: fixed; z-index: 5; background: #000; display: none; overflow: hidden; border-radius: 6px; }
+#ytBox.passive iframe { pointer-events: none; }
+#mainYtSlot { position: absolute; left: 26px; bottom: 26px; width: 200px; height: 200px; pointer-events: none; }
+#pad.practice #mainYtSlot { position: static; width: auto; height: 200px; margin-top: 6px; }
+#pad { min-height: 0; }
+#staff { flex: 1 1 0; min-height: 0; height: 0; }
+#pad.practice { padding: 14px 14px 10px; box-shadow: inset 0 0 0 10px var(--c); }
+#pad.practice #stateLabel { font-size: 20px; padding: 3px 14px; }
+#pad.practice #readout { height: 62px; }
+#pad.practice #noteBig { font-size: 56px; }
+#pad.practice #centsBig { font-size: 20px; vertical-align: 22px; }
+#pad.practice #mainYtSlot { height: 180px; flex: 0 0 auto; }
+#pad.practice #lyrPanel { top: 70px; left: 20px; right: 20px; }
+.media { flex: 0 0 auto; background: #0c0c0c; border-bottom: 1px solid #333; padding: 6px 10px; }
+#songYtSlot { height: 200px; margin-bottom: 6px; }
+.tp { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.tp button { padding: 8px 9px; font-size: 14px; }
+.tp .time { font-variant-numeric: tabular-nums; font-size: 15px; min-width: 64px; text-align: center; color: #ddd; }
+input[type=text], input[type=url], textarea, input[type=number] { font: inherit; font-size: 15px; background: #1a1a1a; color: #fff;
+  border: 1px solid #555; border-radius: 8px; padding: 8px; width: 100%; }
+textarea { min-height: 120px; }
+.songItem { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #222; }
+.songItem .t { flex: 1; min-width: 0; }
+.songItem .t small { color: #999; display: block; }
+.li { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid #222; font-size: 14px; font-variant-numeric: tabular-nums; }
+.li .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.li button { padding: 6px 9px; font-size: 13px; }
+.li.on { background: #0b2a55; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.chips button { padding: 7px 11px; font-size: 14px; }
+.tough { color: #ff8a80; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.keybtn.common { background: #3d2b00; border-color: #d08a00; }
+.keybtn.sel { background: #0b3a7a; border-color: #3a7bff; }
 </style>
 </head>
 <body>
@@ -83,7 +130,9 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #
   <div id="topbar">
     <button id="bSet" aria-label="Settings">⚙︎</button>
     <button id="bRev" aria-label="Takes">☰</button>
+    <button id="bSongs" aria-label="Songs">♫</button>
     <div id="info"><span id="takeInfo">No session</span><span id="devInfo"></span></div>
+    <button id="bMode" aria-label="Drive or practice mode">DRIVE</button>
     <button id="bEnd" aria-label="End session">■</button>
   </div>
   <div id="pad">
@@ -93,8 +142,32 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #
     <div id="readout"><span id="noteBig">–</span><span id="centsBig"></span></div>
     <div id="meter"><div id="meterBar"></div><div id="meterFloor"></div><div id="meterTrig"></div></div>
     <div id="toast" class="hidden"></div>
+    <div id="lyrPanel" class="hidden"></div>
+    <div id="mainYtSlot" class="hidden"></div>
+  </div>
+  <div id="strip" class="hidden">
+    <div id="loopInfo"></div>
+    <div class="sr"><button data-step="L">Listen</button><button data-step="R">Rec+track</button><button data-step="S">Rec silent</button><button data-step="P">Play back</button></div>
+    <div class="sr"><button data-nt="s">Start</button><button data-nt="e">End</button><button data-nt="b" class="sel">Both</button>
+      <button id="sPrev">◀ Phr</button><button id="sNext">Phr ▶</button><button id="sFlag" class="tough">Flag</button></div>
+    <div class="sr"><span class="lbl">back</span><button data-nd="-27">27</button><button data-nd="-9">9</button><button data-nd="-3">3</button><button data-nd="-1">1</button><button data-nd="-0.3">.3</button><button data-nd="-0.1">.1</button></div>
+    <div class="sr"><span class="lbl">fwd</span><button data-nd="0.1">.1</button><button data-nd="0.3">.3</button><button data-nd="1">1</button><button data-nd="3">3</button><button data-nd="9">9</button><button data-nd="27">27</button></div>
   </div>
 </div>
+
+<div id="songs" class="screen hidden">
+  <div class="hdr"><button id="bSongsBack">‹ Back</button><h1 id="songsTitle">Songs</h1></div>
+  <div id="songMedia" class="media hidden">
+    <div id="songYtSlot" class="hidden"></div>
+    <div class="tp">
+      <button id="tPlay">▶</button><span class="time" id="tTime">0:00.0</span>
+      <button data-seek="-5">−5</button><button data-seek="-1">−1</button><button data-seek="1">+1</button><button data-seek="5">+5</button>
+      <button id="tSetS">Set start</button><button id="tSetE">Set end</button><button id="tPrev">Preview loop</button>
+    </div>
+  </div>
+  <div class="scroll" id="songsBody"></div>
+</div>
+<div id="ytBox"><div id="ytPlayer"></div></div>
 
 <div id="settings" class="screen hidden">
   <div class="hdr"><button id="bSetBack">‹ Back</button><h1>Settings (use when parked)</h1></div>
@@ -109,6 +182,9 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #
         <li>When the microphone is open over Bluetooth, iOS uses the hands-free (call-quality) profile. Playback through the car gets narrower and the car mic quality varies. Try the iPhone microphone below if pitch reading is poor.</li>
         <li>Voice commands use Safari's speech recognition, which may fight the recorder for the microphone. If it fails, the app falls back to the level trigger and taps (status shown above).</li>
         <li>M4A export needs browser support; if it isn't available the file is saved as WAV and you'll be told.</li>
+        <li>YouTube tracks need a connection and stream through YouTube's own player; loop edges can land a fraction of a second off. Imported MP3/WAV/M4A files work offline with exact loops.</li>
+        <li>Backing tracks played through the car speakers are picked up by the mic, so the pitch line can show the track as well as your voice.</li>
+        <li>Lyrics and video appear only in Practice mode. Drive mode is the single tap target: tap advances, hold about 1 second to flag a tough phrase.</li>
       </ul>
       <p class="help" id="buildInfo"></p>
     </section>
@@ -154,7 +230,7 @@ const CFG = {
   MIN_TAKE_S: 0.3,             // shorter takes are discarded
   OUTPUT_GUARD_MS: 500,        // ignore level triggers this long after any playback / reference tone
   PITCH_MIN_HZ: 60,            // detector range (C2 = 65.4 Hz, A5 = 880 Hz, with margin)
-  PITCH_MAX_HZ: 950,
+  PITCH_MAX_HZ: 1250,         // v2: raised so the trumpet preset reaches sounding C6 (1047 Hz)
   MPM_K: 0.9,                  // McLeod peak-pick ratio. Lower -> picks earlier peaks (more octave-UP errors);
                                // higher -> prefers the strongest peak (more octave-DOWN errors on weak fundamentals).
   VOICED_MIN_DB_ABOVE_FLOOR: 6,// pitch is only shown when the level is at least this far above the noise floor
@@ -162,6 +238,12 @@ const CFG = {
   FUTURE_S: 1.2,               // seconds of upcoming trace shown during playback
   REVIEW_PX_PER_S: 90,         // horizontal scale of the review traces
   MARKER_GAP_S: 0.5,           // silence before and after each spoken take marker in the export
+  // ---- v2 ----
+  LONG_PRESS_MS: 900,          // hold the pad this long to flag the current phrase as tough
+  SEG_TAIL_S: 0.3,             // routine record steps keep recording this long past the loop end
+  TOUGH_SUGGEST_N: 3,          // takes needed before a low-scoring phrase is suggested as tough
+  PHRASE_GAP_S: 0.45,          // "find phrases from my singing": a silence this long splits phrases
+  PHRASE_MIN_S: 1.0,           // ...and phrases shorter than this are merged into the next
 };
 
 /* ---------- Settings (localStorage, all access wrapped in try/catch) ---------- */
@@ -174,11 +256,24 @@ const DEFAULTS = {
   a4: 440, trigDb: 12, requirePitch: true, clarity: 0.85,
   inGreen: 10, inYellow: 25, cues: true, cueVol: 0.5, voice: true, inputId: '',
   format: 'wav', marker: 'speech',
+  // ---- v2 ----
+  instrument: 'voice', transKey: 0, transOct: 0,          // transKey = pitch class of the instrument's key (10 = B-flat)
+  smooth: 0.5, blipMs: 60, bridgeMs: 150, octReject: true, showRaw: false,
+  leadIn: 1, walkEvery: 1, randomScope: 'song', trackVol: 0.8,
+  toughThresh: 0.5, retireThresh: 0.75, retireSessions: 3,
+  routine: 'L ×2 · R · P · tap', section: 'loop',
+};
+/* Instrument presets: range is SOUNDING (concert) MIDI; detector tuning values feed the pitch filter. */
+const PRESETS = {
+  voice:    { name: 'Voice',          lo: 36, hi: 81, smooth: 0.5,  blipMs: 60, octReject: true,  clarity: 0.85, transKey: 0 },
+  trombone: { name: 'Trombone',       lo: 40, hi: 77, smooth: 0.2,  blipMs: 40, octReject: false, clarity: 0.8,  transKey: 0 },
+  trumpet:  { name: 'Trumpet (B♭)',   lo: 52, hi: 84, smooth: 0.15, blipMs: 30, octReject: false, clarity: 0.8,  transKey: 10 },
 };
 let S = Object.assign({}, DEFAULTS);
 function loadSettings() {
   try { const j = JSON.parse(localStorage.getItem('vocalLoop.settings') || '{}'); S = Object.assign({}, DEFAULTS, j); }
   catch (e) { S = Object.assign({}, DEFAULTS); }
+  if (!S.v2) { S.v2 = 1; S.cues = false; saveSettings(); }   // v2 default: state-change cues off
 }
 function saveSettings() { try { localStorage.setItem('vocalLoop.settings', JSON.stringify(S)); } catch (e) {} }
 
@@ -277,9 +372,13 @@ const DB = {
   db: null, ok: false, mem: new Map(),
   open() {
     return new Promise((res, rej) => {
-      const r = indexedDB.open('vocal-loop', 1);
-      r.onupgradeneeded = () => { const d = r.result;
-        d.createObjectStore('sessions', { keyPath: 'id' }); d.createObjectStore('takes', { keyPath: 'key' }); d.createObjectStore('pcm'); };
+      const r = indexedDB.open('vocal-loop', 2);
+      r.onupgradeneeded = () => { const d = r.result, has = n => d.objectStoreNames.contains(n);
+        if (!has('sessions')) d.createObjectStore('sessions', { keyPath: 'id' });
+        if (!has('takes')) d.createObjectStore('takes', { keyPath: 'key' });
+        if (!has('pcm')) d.createObjectStore('pcm');
+        if (!has('songs')) d.createObjectStore('songs', { keyPath: 'id' });   // v2: backing-track songs
+        if (!has('files')) d.createObjectStore('files'); };                  // v2: imported audio blobs
       r.onsuccess = () => { DB.db = r.result; DB.ok = true; res(); };
       r.onerror = () => rej(r.error);
     });
@@ -330,7 +429,6 @@ async function deleteSession(s) {
 let ctx = null, sr = 48000, micStream = null, micSrc = null, procNode = null, sinkGain = null, hop = 960;
 let frameClock = 0;                       // seconds of mic audio processed (audio-clock based)
 let floor = -70, calib = null, hot = 0, guardUntil = 0, lastDb = -120, zeroRun = 0;
-const med = [];                            // 3-point median for pitch smoothing
 let preroll = [], liveTrail = [];
 
 function ensureCtx() {                     // MUST be called synchronously inside a tap handler on iOS
@@ -392,18 +490,19 @@ function onFrame(d) {
   const x = d.x, db = d.rms > 0 ? 20 * Math.log10(d.rms) : -120;
   frameClock += x.length / sr; lastDb = db;
   // Confidence gate: periodicity (clarity) + level above the noise floor + within C2..A5 (with margin)
-  let m = null;
+  let raw = null; const P = PRESETS[S.instrument] || PRESETS.voice;
   if (d.f0 > 0 && d.cl >= S.clarity && db >= floor + CFG.VOICED_MIN_DB_ABOVE_FLOOR) {
-    const mm = hzToMidi(d.f0); if (mm >= MIDI_MIN - 1.5 && mm <= MIDI_MAX + 1.5) m = mm;
+    const mm = hzToMidi(d.f0); if (mm >= P.lo - 2 && mm <= P.hi + 2) raw = mm;    // gate to the instrument's range
   }
-  med.push(m); if (med.length > 3) med.shift();
-  if (m != null) { const v = med.filter(z => z != null).sort((a, b) => a - b); if (v.length === 3) m = v[1]; }
-  const fr = { x, db, m };
+  const m = pitchFilter(raw, frameClock);
+  const fr = { x, db, m, raw };
   // Speech recognition grabbing the mic shows up as dead-silent input
   if (Voice.running && d.rms === 0) { zeroRun += x.length / sr; if (zeroRun > 1) { zeroRun = 0; Voice.fail('microphone conflict'); openMic().catch(() => {}); } } else zeroRun = 0;
   switch (STATE) {
     case 'calibrating': if (calib) calib.push(db); pushPreroll(fr); pushLive(fr); break;
     case 'recording': appendRec(fr); break;
+    case 'srec': if (rec && rec.on) appendSegRec(fr); else { pushPreroll(fr); pushLive(fr); } break;
+    case 'listen': case 'swait': case 'scan': pushPreroll(fr); pushLive(fr); if (STATE === 'scan') scanFrame(fr); break;
     case 'listening': case 'waiting':
       pushPreroll(fr); pushLive(fr);
       if (screen === 'main' && sessionActive) levelLogic(fr);
@@ -412,7 +511,36 @@ function onFrame(d) {
   }
 }
 function pushPreroll(fr) { preroll.push(fr); const max = Math.ceil(CFG.PREROLL_MS / CFG.HOP_MS); while (preroll.length > max) preroll.shift(); }
-function pushLive(fr) { liveTrail.push([frameClock, fr.m]); while (liveTrail.length && liveTrail[0][0] < frameClock - CFG.TRAIL_S - 0.5) liveTrail.shift(); }
+function pushLive(fr) { pushPitch(liveTrail, frameClock, fr.m, fr.raw); while (liveTrail.length && liveTrail[0][0] < frameClock - CFG.TRAIL_S - 0.5) liveTrail.shift(); }
+
+/* ---------- v2 pitch filter: octave-jump rejection + exponential smoothing ----------
+   smooth (0..0.95): weight of the previous value each 20 ms frame. 0 = raw.
+   A jump bigger than 1.5 semitones resets the smoother so note changes stay crisp (slides/glissandi move
+   in small steps, so they are smoothed but not cut). */
+const PF = { s: null, t: -1, prevRaw: null, prevT: -1, oct: 0 };
+function resetPitchFilter() { PF.s = null; PF.t = -1; PF.prevRaw = null; PF.prevT = -1; PF.oct = 0; }
+function pitchFilter(raw, t) {
+  if (raw == null) return null;
+  let m = raw;
+  if (S.octReject && PF.prevRaw != null && t - PF.prevT < 0.1) {
+    const j = Math.abs(raw - PF.prevRaw);
+    if (j > 11.3 && j < 12.7) { if (++PF.oct < 3) return null; }   // ignore an octave flip unless it lasts 3 frames
+    else PF.oct = 0;
+  }
+  PF.prevRaw = raw; PF.prevT = t;
+  if (PF.s == null || t - PF.t > S.bridgeMs / 1000 || Math.abs(m - PF.s) > 1.5) PF.s = m;
+  else PF.s = S.smooth * PF.s + (1 - S.smooth) * m;
+  PF.t = t; return PF.s;
+}
+// Appends [t, m, raw] to a trace and removes voiced runs shorter than blipMs once they end.
+function pushPitch(arr, t, m, raw) {
+  arr.push([t, m, raw]);
+  if (m != null) { if (arr._run == null) arr._run = arr.length - 1; }
+  else if (arr._run != null) {
+    const st = arr._run; arr._run = null;
+    if (st < arr.length && t - arr[st][0] < S.blipMs / 1000) for (let i = st; i < arr.length - 1; i++) arr[i][1] = null;
+  }
+}
 const trigDb = () => Math.max(floor + S.trigDb, CFG.MIN_TRIGGER_DBFS);
 const silDb = () => trigDb() - CFG.SILENCE_HYST_DB;
 function levelLogic(fr) {
@@ -515,11 +643,17 @@ const ST = {
   playback:    { label: 'PLAYING',   c: '#14923e', cue: 'play' },
   loopwait:    { label: 'PLAYING',   c: '#14923e', cue: null },
   waiting:     { label: 'WAITING',   c: '#d08a00', cue: 'wait' },
+  // v2 routine states
+  listen:      { label: 'LISTEN',    c: '#1f5fd6', cue: 'listen' },
+  srec:        { label: 'RECORDING', c: '#e01010', cue: 'rec' },
+  splay:       { label: 'PLAYBACK',  c: '#14923e', cue: 'play' },
+  swait:       { label: 'WAITING',   c: '#d08a00', cue: 'wait' },
+  scan:        { label: 'RECORDING', c: '#a0109a', cue: null },
 };
 let STATE = 'idle', subText = '', flow = 0, screen = 'main';
 let session = null, sessionActive = false, rec = null, lastTake = null, curRef = null;
 let refState = { cur: null, dir: 1, done: false, last: null };
-function newFlow() { flow++; stopReference('abort'); stopPlayback(); return flow; }  // cancels whatever was running
+function newFlow() { flow++; stopReference('abort'); stopPlayback(); if (Track.cur) Track.cur.stop(); if (stepCtl) stepCtl.abort('flow'); return flow; }  // cancels whatever was running
 
 function setState(s, sub, silent) {
   const prev = STATE; STATE = s; subText = sub || '';
@@ -533,16 +667,19 @@ function setState(s, sub, silent) {
 function defaultSub(s) {
   const v = Voice.active() ? ', or say “take”' : '';
   switch (s) {
-    case 'idle': return 'tap anywhere to start';
+    case 'idle': return 'tap anywhere to start' + (Song.active && Song.song ? ' · ' + Song.song.title : '');
     case 'calibrating': return 'measuring background noise…';
     case 'listening': return 'sing' + v + ', or tap';
     case 'waiting': return 'tap, sing' + v;
     case 'recording': return 'tap to stop';
     case 'loopwait': return 'pause between loops';
+    case 'swait': return 'tap' + (Voice.active() ? ', or say “take”' : '') + ' to go on';
+    case 'srec': return 'tap to skip';
     default: return '';
   }
 }
 function updateInfo() {
+  if (Song.active && Song.song) { $('#takeInfo').textContent = '♫ ' + Song.song.title + (Song.cur ? ' · ' + Song.cur.label : '') + (session ? ` · ${session.takes.length} takes` : ''); return; }
   $('#takeInfo').textContent = session ? `Take ${session.takes.length + (STATE === 'recording' ? 1 : 0)} · ${session.takes.length} saved${sessionActive ? '' : ' · ended'}` : 'No session';
 }
 
@@ -556,7 +693,7 @@ async function startSession() {
   sessionActive = true; wakeOn(); cue('start');
   await calibrate();
   startSession.busy = false;
-  nextTake('first');
+  if (Song.active) runRoutine(false); else nextTake('first');
 }
 async function resumeSession() {
   if (!session) return;
@@ -567,13 +704,13 @@ async function resumeSession() {
   if (lm) { try { lastTake = { meta: lm, pcm: await loadPcm(lm) }; } catch (e) { lastTake = null; } }
   show('main'); wakeOn(); cue('start');
   await calibrate();
-  setState('waiting');
+  if (Song.active) runRoutine(true); else setState('waiting');
 }
 async function calibrate() {
   const my = newFlow(); setState('calibrating'); calib = [];
   await sleep(CFG.CALIBRATE_MS);
   if (my !== flow) return;
-  if (calib.length) { const v = calib.slice().sort((a, b) => a - b); floor = v[Math.floor(v.length / 2)]; }
+  if (calib.length) { const v = calib.slice().sort((a, b) => a - b); floor = v[Math.floor(v.length * 0.2)]; }   // 20th percentile: robust if you start singing early
   calib = null; log('noise floor', floor.toFixed(1), 'dBFS');
 }
 
@@ -629,7 +766,7 @@ function startRecording(trigger) {
 }
 function appendRec(fr, fromPreroll) {
   if (!rec) return;
-  rec.frames.push(fr); rec.pitch.push([rec.len / sr, fr.m]); rec.len += fr.x.length;
+  rec.frames.push(fr); pushPitch(rec.pitch, rec.len / sr, fr.m, fr.raw); rec.len += fr.x.length;
   if (fr.db > rec.maxDb) rec.maxDb = fr.db;
   if (fr.db >= silDb()) { rec.lastLoud = rec.len; rec.anyLoud = true; }
   if (fromPreroll) return;
@@ -652,7 +789,7 @@ async function stopRecording(reason, playIt = true) {
   const fade = Math.min(len, Math.round(0.01 * sr)); for (let i = 0; i < fade; i++) pcm[len - 1 - i] *= i / fade;
   const n = (session.takes.length ? session.takes[session.takes.length - 1].n : 0) + 1;
   const meta = { key: session.id + ':' + n, sid: session.id, n, sr, len, dur: len / sr, ref: r.ref, trigger: r.trigger, end: reason, at: Date.now(),
-    pitch: r.pitch.filter(p => p[0] < len / sr).map(p => [+p[0].toFixed(3), p[1] == null ? null : +p[1].toFixed(2)]) };
+    pitch: r.pitch.filter(p => p[0] < len / sr).map(p => [+p[0].toFixed(3), p[1] == null ? null : +p[1].toFixed(2), p[2] == null ? null : +p[2].toFixed(2)]) };
   session.takes.push(meta); lastTake = { meta, pcm }; saveTake(meta, pcm); updateInfo();
   log('take', n, 'saved', meta.dur.toFixed(2), 's, ended by', reason, 'trigger', r.trigger);
   if (!playIt) return;
@@ -672,6 +809,7 @@ function afterPlayback(repeatRef) {
 }
 function afterTakeIdle() { guardUntil = frameClock + CFG.OUTPUT_GUARD_MS / 1000; setState(S.nextMode === 'auto' ? 'listening' : 'waiting'); }
 async function cmdAgain() {
+  if (STATE === 'swait') { if (lastTake && stepCtl) { cue('cmd'); Song.override = 'P'; stepCtl.abort('override'); } return; }
   if (STATE !== 'listening' && STATE !== 'waiting') return;      // never interrupt a take or a playback
   if (!lastTake) { cue('fail'); return; }
   const my = newFlow(); cue('cmd'); log('again');
@@ -679,6 +817,7 @@ async function cmdAgain() {
   afterPlayback(true);
 }
 function cmdTake() {
+  if (STATE === 'swait') { cue('cmd'); if (stepCtl) stepCtl.abort('voice'); return; }
   if (STATE !== 'listening' && STATE !== 'waiting') return;
   cue('cmd'); log('voice take');
   if (STATE === 'waiting') nextTake('voice'); else if (STATE === 'listening') startRecording('voice');
@@ -689,6 +828,11 @@ let lastTap = 0;
 function onPadTap() {
   const now = performance.now(); if (now - lastTap < 400) return; lastTap = now;   // debounce
   if (ctx && ctx.state !== 'running') ensureCtx();                                  // resume after iOS interruption
+  if (now - suppressTap < 1500) return;                                             // this tap ended a long press (flag)
+  if (Song.active && sessionActive) {                                               // song mode: a tap advances the routine
+    if (stepCtl) stepCtl.abort('tap'); else runRoutine(false);
+    return;
+  }
   switch (STATE) {
     case 'idle':
       if (session && session.takes.length && !session.exported) { offerResume(); return; }
@@ -700,8 +844,760 @@ function onPadTap() {
     case 'recording': stopRecording('tap'); break;
     case 'playback': case 'loopwait': newFlow(); afterPlayback(); break;   // skip playback
     case 'waiting': nextTake('tap'); break;
+    case 'swait': case 'listen': case 'srec': case 'splay': if (stepCtl) stepCtl.abort('tap'); break;
   }
 }
+
+/* =====================================================================
+   V2: BACKING TRACKS, ROUTINES, PHRASES, LYRICS, TOUGH PHRASES
+   ===================================================================== */
+
+/* ---------- abortable step control ----------
+   Every routine step runs through runCtl(). A tap, a voice command, a practice button or a new flow
+   calls stepCtl.abort(reason); the step's promise then resolves with 'abort'. */
+let stepCtl = null;
+function runCtl(p) {
+  return new Promise(res => {
+    let done = false;
+    const c = { why: null, abort: why => { c.why = why; if (Track.cur) Track.cur.stop(); stopPlayback(); fin('abort'); } };
+    const fin = v => { if (done) return; done = true; if (stepCtl === c) stepCtl = null; res(v); };
+    stepCtl = c;
+    Promise.resolve(p).then(v => fin(v === 'abort' ? 'abort' : 'end'));
+  });
+}
+const ctlSleep = sec => runCtl(new Promise(r => setTimeout(() => r('end'), Math.max(0, sec) * 1000)));
+const ctlWait = () => runCtl(new Promise(() => {}));   // ends only through abort (tap / "take")
+
+/* ---------- tracks ---------- */
+const Track = { cur: null, songId: null, buffers: new Map() };
+
+// Imported audio: decoded into memory, played with sample-exact start/stop.
+class FileTrack {
+  constructor(buf) { this.buf = buf; this.dur = buf.duration; this.src = null; this.pos = 0; this.playing = false; this.segDone = null; }
+  get kind() { return 'file'; }
+  _gain() { if (!this.g) { this.g = ctx.createGain(); this.g.connect(ctx.destination); } this.g.gain.value = S.trackVol; return this.g; }
+  _start(offset, dur) {
+    this.stop();
+    const src = ctx.createBufferSource(); src.buffer = this.buf; src.connect(this._gain());
+    const t0 = ctx.currentTime + 0.06; offset = Math.max(0, Math.min(offset, this.dur - 0.01));
+    if (dur != null) src.start(t0, offset, Math.max(0.01, dur)); else src.start(t0, offset);
+    this.src = src; this.t0 = t0; this.off = offset; this.playing = true; return src;
+  }
+  play(from) { const src = this._start(from == null ? this.pos : from); src.onended = () => { if (this.src === src) { this.pos = this.time(); this.playing = false; this.src = null; } }; }
+  pause() { this.stop(); }
+  time() { return this.playing ? Math.min(this.dur, this.off + Math.max(0, ctx.currentTime - this.t0)) : this.pos; }
+  seek(t) { const was = this.playing; this.stop(); this.pos = Math.max(0, Math.min(this.dur, t)); if (was) this.play(this.pos); }
+  stop() {
+    if (this.playing) this.pos = this.time();
+    this.playing = false; const s = this.src; this.src = null;
+    if (s) { s.onended = null; try { s.stop(); } catch (e) {} }
+    if (this.segDone) { const d = this.segDone; this.segDone = null; d('abort'); }
+  }
+  // Plays lead-in + [s, e]. onStart fires when playback reaches s (used to start recording).
+  playSegment(s, e, o = {}) {
+    return new Promise(res => {
+      const off = Math.max(0, s - (o.lead || 0));
+      const src = this._start(off, Math.max(0.05, e - off)), startAt = this.t0 + (s - off);
+      let tm = null;
+      if (o.onStart) tm = setTimeout(() => { if (this.src === src) o.onStart(); }, Math.max(0, (startAt - ctx.currentTime) * 1000));
+      this.segDone = v => { clearTimeout(tm); res(v); };
+      src.onended = () => { if (this.src !== src) return; this.playing = false; this.src = null; this.pos = e; const d = this.segDone; this.segDone = null; if (d) d('end'); };
+    });
+  }
+}
+
+// YouTube: the official embedded player, controlled through the IFrame API. Timing is polled, so loop
+// edges land within a few tens of milliseconds plus whatever the player's seek takes.
+const YTA = { ready: null, p: null };
+function loadYTApi() {
+  if (YTA.ready) return YTA.ready;
+  YTA.ready = new Promise((res, rej) => {
+    if (window.YT && YT.Player) return res();
+    window.onYouTubeIframeAPIReady = () => res();
+    const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api';
+    sc.onerror = () => { YTA.ready = null; rej(new Error('YouTube could not load (no connection?)')); };
+    document.head.appendChild(sc);
+    setTimeout(() => { YTA.ready = null; rej(new Error('YouTube took too long to load')); }, 15000);
+  });
+  return YTA.ready;
+}
+function ytId(url) {
+  const m = String(url).match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/) || String(url).match(/^([A-Za-z0-9_-]{11})$/);
+  return m ? m[1] : null;
+}
+class YTTrack {
+  get kind() { return 'yt'; }
+  async load(id) {
+    await loadYTApi(); $('#ytBox').style.display = 'block'; placeYT();
+    if (!YTA.p) {
+      await new Promise(res => {
+        YTA.p = new YT.Player('ytPlayer', { width: '100%', height: '100%', videoId: id,
+          playerVars: { playsinline: 1, rel: 0, controls: 1 },
+          events: { onReady: () => res(), onError: e => { log('YouTube error', e.data); toast('YouTube error ' + e.data + ' — the video may not allow embedding'); } } });
+        setTimeout(res, 10000);
+      });
+    } else { YTA.p.cueVideoById(id); await sleep(700); }
+    this.p = YTA.p; this.id = id; this.playing = false;
+  }
+  get dur() { try { return this.p.getDuration() || 0; } catch (e) { return 0; } }
+  time() { try { return this.p.getCurrentTime() || 0; } catch (e) { return 0; } }
+  play(from) { this._clear(); try { if (from != null) this.p.seekTo(from, true); this.p.setVolume(Math.round(S.trackVol * 100)); this.p.playVideo(); } catch (e) { log('yt play', e.message); } this.playing = true; }
+  pause() { this._clear(); try { this.p.pauseVideo(); } catch (e) {} this.playing = false; }
+  seek(t) { try { this.p.seekTo(Math.max(0, t), true); } catch (e) {} }
+  _clear() { if (this.poll) { clearInterval(this.poll); this.poll = null; } }
+  stop() { this._clear(); if (this.segDone) { const d = this.segDone; this.segDone = null; d('abort'); } if (this.playing) this.pause(); }
+  playSegment(s, e, o = {}) {
+    return new Promise(res => {
+      const from = Math.max(0, s - (o.lead || 0)); this.play(from); this.segDone = res;
+      const t0 = performance.now(), limit = (e - from) * 1000 + 10000; let seeked = false, started = false;
+      this.poll = setInterval(() => {
+        const t = this.time();
+        if (!seeked) { if (Math.abs(t - from) < 1.5 && performance.now() - t0 > 120) seeked = true; else if (performance.now() - t0 < 3000) return; else seeked = true; }
+        if (!started && t >= s - 0.03) { started = true; if (o.onStart) o.onStart(); }
+        if ((started && t >= e) || performance.now() - t0 > limit) {
+          this._clear(); try { this.p.pauseVideo(); } catch (err) {} this.playing = false;
+          const d = this.segDone; this.segDone = null; if (d) d('end');
+        }
+      }, 25);
+    });
+  }
+}
+const ytTrack = new YTTrack();
+
+// Positions the single YouTube iframe over whichever slot is visible (main screen or song editor).
+function placeYT() {
+  const box = $('#ytBox'); if (!box || box.style.display === 'none') return;
+  const slots = [$('#songYtSlot'), $('#mainYtSlot')];
+  const slot = slots.find(el => el && !el.classList.contains('hidden') && el.offsetParent !== null && el.getBoundingClientRect().width > 0);
+  if (!slot) { Object.assign(box.style, { left: '-400px', top: '0px', width: '200px', height: '200px' }); return; }
+  const r = slot.getBoundingClientRect();
+  Object.assign(box.style, { left: r.left + 'px', top: r.top + 'px', width: Math.max(200, r.width) + 'px', height: Math.max(200, r.height) + 'px' });
+  box.classList.toggle('passive', slot.id === 'mainYtSlot' && Song.mode === 'drive');
+}
+
+async function ensureSong(song) {
+  if (Track.songId === song.id && Track.cur) return Track.cur;
+  if (Track.cur) Track.cur.stop();
+  Track.cur = null; Track.songId = null;
+  if (song.src === 'yt') {
+    await ytTrack.load(song.yt); Track.cur = ytTrack;
+  } else {
+    $('#ytBox').style.display = 'none';
+    let buf = Track.buffers.get(song.id);
+    if (!buf) {
+      const blob = await DB.get('files', song.id); if (!blob) throw new Error('audio file missing — import it again');
+      const ab = await blob.arrayBuffer(); ensureCtxQuiet();
+      buf = await new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej));
+      Track.buffers.clear(); Track.buffers.set(song.id, buf);       // keep one decoded song in memory
+    }
+    Track.cur = new FileTrack(buf);
+  }
+  Track.songId = song.id; updateYtSlots(); return Track.cur;
+}
+function ensureCtxQuiet() { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); sr = ctx.sampleRate; } }
+const trackDur = () => Track.cur ? (Track.cur.dur || 0) : 0;
+
+/* ---------- songs (IndexedDB 'songs' + 'files') ---------- */
+const Songs = { list: [], edit: null };
+async function loadSongs() { try { Songs.list = (await DB.getAll('songs')).sort((a, b) => (a.title || '').localeCompare(b.title || '')); } catch (e) { Songs.list = []; } }
+let songSaveT = null;
+function saveSong(song, now) {
+  clearTimeout(songSaveT);
+  const go = () => DB.put('songs', JSON.parse(JSON.stringify(song))).catch(e => log('song save failed', e.message));
+  if (now) return go(); songSaveT = setTimeout(go, 400);
+}
+function newSong(fields) {
+  return Object.assign({ id: 's' + Date.now().toString(36), title: 'Untitled', artist: '', loops: [{ name: 'Loop 1', s: 0, e: 8 }], loopIdx: 0,
+    phrases: [], phraseSrc: '', lyrics: { text: '', lrc: [], link: '', offset: 0 }, tough: [], beat: null }, fields);
+}
+
+/* ---------- routines ----------
+   Steps: L listen · R record with track · S record over silence · P play back · tap wait.
+   Groups: [R · P]×3.  Separators: · , → or spaces.  Repeat: ×N, xN or *N after a step or group. */
+const ROUTINE_PRESETS = [
+  ['Learn', 'L ×2 · R · P · tap'], ['Shadow', 'R · P'], ['Solo check', 'L · S · P · tap'], ['Drill', '[S · P] ×5 · tap'], ['Listen only', 'L'],
+];
+function parseRoutine(txt) {
+  const toks = String(txt).match(/\[|\]|[×x*]\s*\d+|tap|[LRSP]/gi) || [];
+  let i = 0;
+  function seq() {
+    const out = [];
+    while (i < toks.length) {
+      const t = toks[i];
+      if (t === ']') { i++; return out; }
+      let item;
+      if (t === '[') { i++; item = seq(); }
+      else if (/^tap$/i.test(t)) { i++; item = [{ t: 'T' }]; }
+      else if (/^[LRSP]$/i.test(t)) { i++; item = [{ t: t.toUpperCase() }]; }
+      else { i++; continue; }                                  // stray repeat count
+      let n = 1;
+      if (i < toks.length && /^[×x*]/i.test(toks[i])) { n = Math.max(1, Math.min(20, parseInt(toks[i].replace(/\D/g, ''), 10) || 1)); i++; }
+      for (let k = 0; k < n; k++) out.push(...item);
+    }
+    return out;
+  }
+  return seq();
+}
+const STEP_NAMES = { L: 'Listen', R: 'Record with track', S: 'Record over silence', P: 'Play back', T: 'Wait for tap' };
+
+const Song = { active: false, song: null, cur: null, steps: [], i: 0, cycle: 0, override: null, mode: 'drive', running: false };
+
+function curLabel(c) { return c ? `${c.label} ${fmtT(c.s)}–${fmtT(c.e)}` : ''; }
+function fmtT(t) { t = Math.max(0, t || 0); const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
+function parseT(str) {
+  const p = String(str).trim().split(':'); if (!p[0]) return NaN;
+  return p.length === 2 ? parseInt(p[0], 10) * 60 + parseFloat(p[1]) : parseFloat(p[0]);
+}
+
+function curFromLoop(song) {
+  const i = Math.min(song.loopIdx || 0, song.loops.length - 1), L = song.loops[i];
+  return L ? { s: L.s, e: L.e, label: L.name, kind: 'loop', idx: i, songId: song.id } : { s: 0, e: 8, label: 'Loop', kind: 'free', songId: song.id };
+}
+function curFromPhrase(song, i) { const p = song.phrases[i]; return { s: p.s, e: p.e, label: p.label || 'Phrase ' + (i + 1), kind: 'phrase', idx: i, songId: song.id }; }
+
+async function firstTarget() {
+  const song = Song.song;
+  if (S.section === 'walk' && song.phrases.length) {
+    const L = curFromLoop(song); let i = song.phrases.findIndex(p => p.e > L.s + 0.1); if (i < 0) i = 0;
+    Song.cur = curFromPhrase(song, i);
+  } else if (S.section === 'random') await pickRandom();
+  else if (S.section === 'tough') { if (!(await pickTough())) Song.cur = curFromLoop(song); }
+  else Song.cur = curFromLoop(song);
+  showLoopInfo();
+}
+async function advanceTarget() {
+  if (S.section === 'loop') return;
+  if (S.section === 'walk') { if (Song.cycle % Math.max(1, S.walkEvery) === 0) walk(+1); return; }
+  if (S.section === 'random') await pickRandom();
+  else if (S.section === 'tough') await pickTough();
+}
+function walk(dir) {
+  const song = Song.song, c = Song.cur; if (!c) return;
+  if (song.phrases.length) {
+    let i = c.kind === 'phrase' ? c.idx + dir : song.phrases.findIndex(p => p.s >= c.s - 0.05) + (dir > 0 ? 0 : -1);
+    if (i >= song.phrases.length) { i = 0; toast('End of song — back to the first phrase', 2500); }
+    if (i < 0) i = song.phrases.length - 1;
+    if (Song.song.id !== c.songId) i = 0;
+    Song.cur = curFromPhrase(song, i);
+  } else {                                                   // no phrases: move the window by its own length
+    const len = c.e - c.s, d = trackDur();
+    let s = c.s + dir * len; if (d && s >= d - 0.2) { s = 0; toast('End of song — back to the start', 2500); } if (s < 0) s = 0;
+    Song.cur = { s, e: s + len, label: 'Section', kind: 'free', songId: song.id };
+  }
+  showLoopInfo();
+}
+function weightFor(song, s, e) { const t = findTough(song, s, e); return t && t.flagged ? 3 : 1; }
+async function pickRandom() {
+  const pool = [];
+  const songs = S.randomScope === 'all' ? Songs.list : [Song.song];
+  for (const so of songs) for (let i = 0; i < (so.phrases || []).length; i++) pool.push({ so, i, w: weightFor(so, so.phrases[i].s, so.phrases[i].e) });
+  if (!pool.length) { toast('No phrases yet — using the loop', 2500); Song.cur = curFromLoop(Song.song); return; }
+  let tot = pool.reduce((a, p) => a + p.w, 0), r = Math.random() * tot, pick = pool[0];
+  for (const p of pool) { r -= p.w; if (r <= 0) { pick = p; break; } }
+  if (pool.length > 1 && Song.cur && Song.cur.kind === 'phrase' && pick.so.id === Song.cur.songId && pick.i === Song.cur.idx) pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+  await switchSong(pick.so); Song.cur = curFromPhrase(pick.so, pick.i); showLoopInfo();
+}
+async function pickTough() {
+  const pool = [];
+  for (const so of Songs.list) for (const t of so.tough || []) if (t.flagged) pool.push({ so, t });
+  if (!pool.length) { toast('No tough phrases flagged yet', 2500); return false; }
+  let pick = pool[Math.floor(Math.random() * pool.length)];
+  if (pool.length > 1 && Song.cur && Song.cur.toughId === pick.t.id) pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+  await switchSong(pick.so);
+  Song.cur = { s: pick.t.s, e: pick.t.e, label: pick.t.label || 'Tough', kind: 'tough', toughId: pick.t.id, songId: pick.so.id };
+  showLoopInfo(); return true;
+}
+async function switchSong(so) { if (Song.song && Song.song.id === so.id && Track.songId === so.id) return; Song.song = so; await ensureSong(so); }
+
+// Writes an edited section back to the loop / phrase / tough entry it came from.
+function writeBackCur() {
+  const c = Song.cur, song = Song.song; if (!c || !song || c.songId !== song.id) return;
+  if (c.kind === 'loop' && song.loops[c.idx]) Object.assign(song.loops[c.idx], { s: c.s, e: c.e });
+  else if (c.kind === 'phrase' && song.phrases[c.idx]) Object.assign(song.phrases[c.idx], { s: c.s, e: c.e });
+  else if (c.kind === 'tough') { const t = (song.tough || []).find(x => x.id === c.toughId); if (t) Object.assign(t, { s: c.s, e: c.e }); }
+  saveSong(song);
+}
+let nudgeTarget = 'b';
+function nudge(d) {
+  const c = Song.cur; if (!c) return;
+  const dur = trackDur() || 1e9;
+  if (nudgeTarget === 's') c.s = Math.max(0, Math.min(c.e - 0.2, c.s + d));
+  else if (nudgeTarget === 'e') c.e = Math.min(dur, Math.max(c.s + 0.2, c.e + d));
+  else { const len = c.e - c.s; let s = Math.max(0, Math.min(dur - len, c.s + d)); c.s = s; c.e = s + len; }
+  writeBackCur(); showLoopInfo();
+}
+function showLoopInfo() {
+  const c = Song.cur, el = $('#loopInfo');
+  if (el) el.textContent = c ? `${Song.song ? Song.song.title + ' · ' : ''}${curLabel(c)}${findTough(Song.song, c.s, c.e, true) ? ' · ⚑ tough' : ''}` : '';
+  updateInfo(); renderLyrPanel(true);
+}
+
+/* ---------- the routine runner ---------- */
+async function runRoutine(waitFirst) {
+  if (!Song.active || !Song.song) return;
+  const my = newFlow(); Song.running = true;
+  Song.steps = parseRoutine(S.routine);
+  if (!Song.steps.length) { toast('The routine is empty — set one in Songs'); setState('swait', 'routine empty'); return; }
+  try { await ensureSong(Song.song); } catch (e) { toast('Track: ' + e.message, 6000); setState('swait', 'track not loaded'); return; }
+  if (my !== flow) return;
+  if (!Song.cur || Song.cur.songId !== Song.song.id) await firstTarget();
+  if (waitFirst) { setState('swait', 'tap to continue · ' + curLabel(Song.cur)); await ctlWait(); if (my !== flow) return; }
+  if (Song.i >= Song.steps.length) Song.i = 0;
+  while (my === flow) {
+    while (Song.i < Song.steps.length) {
+      if (Song.override) { const o = Song.override; Song.override = null; await execStep({ t: o }, my); if (my !== flow) return; continue; }
+      await execStep(Song.steps[Song.i], my); if (my !== flow) return;
+      if (Song.override) continue;                 // interrupted by a practice button: run it, then redo this step
+      Song.i++;
+    }
+    Song.i = 0; Song.cycle++;
+    await advanceTarget(); if (my !== flow) return;
+  }
+}
+async function execStep(st, my) {
+  const c = Song.cur, len = c.e - c.s, where = ' · ' + curLabel(c), n = Song.steps.length;
+  const pos = st === Song.steps[Song.i] ? ` (${Song.i + 1}/${n})` : '';
+  switch (st.t) {
+    case 'T': setState('swait', 'tap to go on' + where); await ctlWait(); return;
+    case 'L': setState('listen', 'Listen' + pos + where); await runCtl(Track.cur.playSegment(c.s, c.e, { lead: S.leadIn })); return;
+    case 'R': {
+      setState('srec', 'Record with track' + pos + where); rec = null;
+      const r = await runCtl(Track.cur.playSegment(c.s, c.e, { lead: S.leadIn, onStart: () => startSegRec('R') }));
+      if (my !== flow) return;
+      if (r === 'end') { if (!rec) startSegRec('R'); await ctlSleep(CFG.SEG_TAIL_S); }
+      if (my === flow) finishSegRec(true);
+      return;
+    }
+    case 'S': {
+      setState('srec', 'Record over silence' + pos + where); rec = null;
+      if (S.leadIn > 0) { const r = await runCtl(Track.cur.playSegment(Math.max(0, c.s - S.leadIn), c.s)); if (r === 'abort') return; }
+      startSegRec('S'); await ctlSleep(len + CFG.SEG_TAIL_S);
+      if (my === flow) finishSegRec(true);
+      return;
+    }
+    case 'P':
+      if (!lastTake) return;
+      setState('splay', `Play back take ${lastTake.meta.n}` + where);
+      await runCtl(playBuffer(lastTake)); return;
+  }
+}
+function startSegRec(kind) {
+  if (rec && rec.on) return;
+  rec = { on: true, seg: true, kind, frames: [], len: 0, pitch: [], maxDb: -120, floor, cur: Object.assign({}, Song.cur), song: Song.song };
+  resetPitchFilter();
+}
+function appendSegRec(fr) {
+  rec.frames.push(fr); pushPitch(rec.pitch, rec.len / sr, fr.m, fr.raw); rec.len += fr.x.length;
+  if (fr.db > rec.maxDb) rec.maxDb = fr.db;
+}
+function finishSegRec(save) {
+  const r = rec; rec = null; if (!r || !r.on || !save || !session) return null;
+  const len = r.len;
+  const voiced = r.pitch.filter(p => p[2] != null).length;
+  if (len < CFG.MIN_TAKE_S * sr || (r.maxDb < r.floor + CFG.DISCARD_IF_BELOW_FLOOR_DB && voiced < 5)) { log('segment take discarded, peak', r.maxDb.toFixed(1)); toast('Nothing heard — take not kept', 1800); return null; }
+  const pcm = new Float32Array(len); let o = 0;
+  for (const f of r.frames) { pcm.set(f.x.subarray(0, Math.min(f.x.length, len - o)), o); o += f.x.length; if (o >= len) break; }
+  const fade = Math.min(len, Math.round(0.01 * sr)); for (let i = 0; i < fade; i++) pcm[len - 1 - i] *= i / fade;
+  const n = (session.takes.length ? session.takes[session.takes.length - 1].n : 0) + 1;
+  const score = takeScore(r.pitch);
+  const meta = { key: session.id + ':' + n, sid: session.id, n, sr, len, dur: len / sr, ref: null, trigger: r.kind === 'S' ? 'silent' : 'with track', end: 'loop', at: Date.now(),
+    song: r.song.title, songId: r.song.id, label: r.cur.label, s: r.cur.s, e: r.cur.e, score,
+    pitch: r.pitch.filter(p => p[0] < len / sr).map(p => [+p[0].toFixed(3), p[1] == null ? null : +p[1].toFixed(2), p[2] == null ? null : +p[2].toFixed(2)]) };
+  session.takes.push(meta); lastTake = { meta, pcm }; saveTake(meta, pcm); updateInfo();
+  if (score != null) recordScore(r.song, r.cur, score);
+  log('segment take', n, meta.dur.toFixed(2), 's score', score == null ? '-' : score.toFixed(2));
+  return meta;
+}
+
+/* ---------- tough phrases ---------- */
+// Score = share of voiced frames inside the green band (null when too little was voiced to judge).
+function takeScore(pitch) {
+  let v = 0, g = 0;
+  for (const p of pitch) if (p[1] != null) { v++; if (Math.abs(100 * (p[1] - Math.round(p[1]))) <= S.inGreen) g++; }
+  return v >= 15 ? g / v : null;
+}
+function findTough(song, s, e, flaggedOnly) {
+  if (!song || !song.tough) return null;
+  return song.tough.find(t => Math.abs(t.s - s) < 0.6 && Math.abs(t.e - e) < 0.6 && (!flaggedOnly || t.flagged)) || null;
+}
+function toughFor(song, c) {
+  let t = c.kind === 'tough' ? song.tough.find(x => x.id === c.toughId) : findTough(song, c.s, c.e);
+  if (!t) { t = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 1e3), s: c.s, e: c.e, label: c.label, scores: [], flagged: false, suggested: false, retired: false }; song.tough.push(t); }
+  return t;
+}
+function flagCurrent() {
+  if (!Song.active || !Song.cur || !Song.song) { cueForce('fail'); return; }
+  const song = Song.cur.songId === Song.song.id ? Song.song : Songs.list.find(x => x.id === Song.cur.songId);
+  const t = toughFor(song, Song.cur);
+  t.flagged = !t.flagged || Song.cur.kind === 'tough' ? true : t.flagged;   // long press always flags
+  t.flagged = true; t.suggested = false; t.retired = false;
+  saveSong(song, true); cueForce('flag'); toast('Flagged as tough: ' + curLabel(Song.cur), 2000); showLoopInfo();
+}
+function recordScore(song, c, sc) {
+  const t = toughFor(song, c);
+  t.scores.push({ sid: session ? session.id : '', sc: +sc.toFixed(3) }); if (t.scores.length > 30) t.scores.splice(0, t.scores.length - 30);
+  const last = t.scores.slice(-CFG.TOUGH_SUGGEST_N);
+  if (!t.flagged && !t.retired && last.length >= CFG.TOUGH_SUGGEST_N && last.reduce((a, x) => a + x.sc, 0) / last.length < S.toughThresh) t.suggested = true;
+  if (t.flagged) {                                            // retire after N sessions in a row above the threshold
+    const bySid = []; for (const x of t.scores) { let g = bySid.find(b => b.sid === x.sid); if (!g) bySid.push(g = { sid: x.sid, a: [] }); g.a.push(x.sc); }
+    const lastS = bySid.slice(-S.retireSessions);
+    if (lastS.length >= S.retireSessions && lastS.every(g => g.a.reduce((p, q) => p + q, 0) / g.a.length >= S.retireThresh)) {
+      t.flagged = false; t.retired = true; toast('Retired from tough phrases: ' + (t.label || fmtT(t.s)), 3000);
+    }
+  }
+  // keep the list from growing: drop old unflagged, unsuggested candidates
+  song.tough = song.tough.filter(x => x.flagged || x.suggested || x.retired || x === t || x.scores.length > 0).slice(-80);
+  saveSong(song);
+}
+const FLAG_CUE = [[988, .06], [0, .03], [1319, .06], [0, .03], [1760, .12]];
+function cueForce(name) {        // flag/fail cues play even when state-change cues are off
+  if (!ctx) return; const seq = name === 'flag' ? FLAG_CUE : CUES[name]; if (!seq) return;
+  let t = ctx.currentTime + 0.01;
+  for (const [f, d] of seq) {
+    if (f) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.3, t + 0.006); g.gain.linearRampToValueAtTime(0, t + d);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + 0.02); }
+    t += d + 0.015;
+  }
+}
+
+/* ---------- lyrics ---------- */
+function parseLRC(txt) {
+  const out = []; let off = 0;
+  for (const line of String(txt).split(/\r?\n/)) {
+    const om = line.match(/^\[offset:\s*([+-]?\d+)\]/i); if (om) { off = parseInt(om[1], 10) / 1000; continue; }
+    const tags = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)]; if (!tags.length) continue;
+    const text = line.replace(/\[[^\]]*\]/g, '').trim();
+    for (const tg of tags) out.push({ t: parseInt(tg[1], 10) * 60 + parseFloat(tg[2]) + off, text });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+async function lrclibLookup(song) {
+  const q = `artist_name=${encodeURIComponent(song.artist || '')}&track_name=${encodeURIComponent(song.title || '')}`;
+  let j = null;
+  const r = await fetch('https://lrclib.net/api/get?' + q);
+  if (r.ok) j = await r.json();
+  else {
+    const r2 = await fetch('https://lrclib.net/api/search?' + q); if (!r2.ok) throw new Error('LRCLIB replied ' + r2.status);
+    const list = await r2.json(); j = list.find(x => x.syncedLyrics) || list[0];
+  }
+  if (!j) throw new Error('not found on LRCLIB');
+  song.lyrics.lrc = j.syncedLyrics ? parseLRC(j.syncedLyrics) : [];
+  if (j.plainLyrics) song.lyrics.text = j.plainLyrics;
+  return song.lyrics.lrc.length ? `found timed lyrics (${song.lyrics.lrc.length} lines)` : 'found plain lyrics only (no timing)';
+}
+function phrasesFromLyrics(song) {
+  const L = song.lyrics.lrc, off = song.lyrics.offset || 0, d = trackDur(), out = [];
+  for (let i = 0; i < L.length; i++) {
+    if (!L[i].text) continue;
+    const s = L[i].t + off, e = (i + 1 < L.length ? L[i + 1].t + off - 0.05 : Math.min(d || L[i].t + 5, L[i].t + off + 5));
+    if (e - s > 0.4) out.push({ s: Math.max(0, s - 0.1), e, label: L[i].text.slice(0, 40) });
+  }
+  return out;
+}
+// Practice-mode lyric panel: timed lines for the current section, or the plain text.
+let lyrLast = '';
+function renderLyrPanel(force) {
+  const el = $('#lyrPanel'); if (!el) return;
+  const show = Song.active && Song.mode === 'practice' && Song.song && (Song.song.lyrics.lrc.length || Song.song.lyrics.text);
+  el.classList.toggle('hidden', !show); if (!show) return;
+  const song = Song.song, L = song.lyrics.lrc, off = song.lyrics.offset || 0, c = Song.cur;
+  if (L.length && c) {
+    const t = Track.cur && Track.cur.playing ? Track.cur.time() : -1;
+    const lines = L.filter(x => x.t + off >= c.s - 0.6 && x.t + off < c.e && x.text);
+    const html = lines.map(x => { const cur = t >= x.t + off && t < (L[L.indexOf(x) + 1] ? L[L.indexOf(x) + 1].t + off : 1e9); return `<div class="${cur ? 'cur' : ''}">${esc(x.text)}</div>`; }).join('') || '<div class="dim">(no lyric lines in this section)</div>';
+    if (force || html !== lyrLast) { el.innerHTML = html; lyrLast = html; }
+    el.style.pointerEvents = 'none'; el.style.overflowY = 'hidden';
+  } else if (force || lyrLast !== 'plain') {
+    el.innerHTML = '<div class="dim">' + esc(song.lyrics.text).replace(/\n/g, '<br>') + '</div>'; lyrLast = 'plain';
+    el.style.pointerEvents = 'auto'; el.style.overflowY = 'auto';
+  }
+}
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- phrases from the user's singing ----------
+   Plays the track from the loop start (or 0) to the end while watching the mic level. */
+let scan = null;
+async function startScan(song) {
+  try { await initAudio(); } catch (e) { toast('Microphone unavailable: ' + e.message); return; }
+  await ensureSong(song); if (!sessionActive) { calib = []; await sleep(600); if (calib.length) floor = calib.slice().sort((a, b) => a - b)[Math.floor(calib.length * 0.2)]; calib = null; }
+  const my = newFlow(); scan = { song, pts: [] }; resetPitchFilter();
+  setState('scan', 'sing the whole song · tap Stop scan when done');
+  const from = 0, end = trackDur() || 600;
+  renderSongs();
+  await runCtl(Track.cur.playSegment(from, end));
+  if (my !== flow || !scan) return;
+  finishScan();
+}
+function scanFrame(fr) { if (scan && Track.cur) scan.pts.push([Track.cur.time(), fr.db >= Math.max(floor + S.trigDb, CFG.MIN_TRIGGER_DBFS) && fr.raw != null]); }
+function finishScan() {
+  const sc = scan; scan = null; if (!sc) return;
+  if (Track.cur) Track.cur.stop();
+  const runs = []; let st = null, last = null;
+  for (const [t, v] of sc.pts) {
+    if (v) { if (st == null) st = t; last = t; }
+    else if (st != null && t - last > CFG.PHRASE_GAP_S) { runs.push([st, last]); st = null; }
+  }
+  if (st != null) runs.push([st, last]);
+  const merged = [];
+  for (const r of runs.filter(r => r[1] - r[0] > 0.25)) {
+    const prev = merged[merged.length - 1];
+    if (prev && (prev[1] - prev[0] < CFG.PHRASE_MIN_S)) prev[1] = r[1]; else merged.push(r.slice());
+  }
+  sc.song.phrases = merged.map((r, i) => ({ s: Math.max(0, r[0] - 0.15), e: r[1] + 0.25, label: 'Phrase ' + (i + 1) }));
+  sc.song.phraseSrc = 'singing'; saveSong(sc.song, true);
+  setState(sessionActive ? 'waiting' : 'idle', '', true);
+  toast(`Found ${sc.song.phrases.length} phrases`, 3000); renderSongs();
+}
+
+/* ---------- beat detection for imported files (bar snapping) ----------
+   Onset envelope at 100 frames/s, autocorrelation for tempo (60–180 BPM), then the best beat phase. */
+function detectBeats(buf) {
+  const ch = buf.getChannelData(0), hop = Math.round(buf.sampleRate / 100), n = Math.floor(ch.length / hop);
+  const env = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let e = 0; const o = i * hop; for (let j = 0; j < hop; j += 4) e += ch[o + j] * ch[o + j]; env[i] = Math.log(1e-9 + e); }
+  const on = new Float32Array(n); for (let i = 1; i < n; i++) on[i] = Math.max(0, env[i] - env[i - 1]);
+  let best = 0, bestLag = 50;
+  for (let lag = 33; lag <= 100; lag++) {           // 180..60 BPM
+    let s = 0; for (let i = lag; i < n; i++) s += on[i] * on[i - lag];
+    const bpm = 6000 / lag, w = Math.exp(-0.5 * Math.pow(Math.log2(bpm / 115), 2) / 0.36);   // mild preference near 115 BPM
+    if (s * w > best) { best = s * w; bestLag = lag; }
+  }
+  let bp = 0, bpv = -1;
+  for (let p = 0; p < bestLag; p++) { let s = 0; for (let i = p; i < n; i += bestLag) s += on[i]; if (s > bpv) { bpv = s; bp = p; } }
+  return { bpm: +(6000 / bestLag).toFixed(1), period: bestLag / 100, phase: bp / 100 };
+}
+const snapBeat = (b, t) => b ? b.phase + Math.round((t - b.phase) / b.period) * b.period : t;
+function phrasesFromBars(song, bars) {
+  const b = song.beat, d = trackDur(); if (!b) return [];
+  const len = b.period * 4 * bars, out = []; let k = 1;
+  for (let s = b.phase; s < d - 0.5; s += len) out.push({ s, e: Math.min(d, s + len), label: `Bars ${(k - 1) * bars + 1}–${k++ * bars}` });
+  return out;
+}
+
+/* ---------- practice-mode strip + pad gestures ---------- */
+function setPlayMode(m) {
+  Song.mode = m; const p = m === 'practice';
+  $('#bMode').textContent = p ? 'PRACTICE' : 'DRIVE'; $('#bMode').classList.toggle('practice', p);
+  $('#pad').classList.toggle('practice', p); $('#strip').classList.toggle('hidden', !p || !Song.active);
+  updateYtSlots(); renderLyrPanel(true); requestAnimationFrame(() => { sizeMain(); placeYT(); });
+}
+function updateYtSlots() {
+  const yt = Track.cur && Track.cur.kind === 'yt';
+  $('#mainYtSlot').classList.toggle('hidden', !(yt && Song.active));
+  $('#songYtSlot').classList.toggle('hidden', !(yt && Songs.edit && Songs.edit.src === 'yt'));
+  requestAnimationFrame(placeYT);
+}
+function practiceStep(t) {
+  if (!Song.active) return;
+  if (!sessionActive) { toast('Tap the pad to start the session first'); return; }
+  if (!Song.running || !stepCtl) { Song.override = t; runRoutine(false); return; }
+  Song.override = t; stepCtl.abort('override');
+}
+function wireV2() {
+  $('#bMode').onclick = e => { e.stopPropagation(); setPlayMode(Song.mode === 'drive' ? 'practice' : 'drive'); };
+  $('#bSongs').onclick = async e => { e.stopPropagation(); await pauseFlow(); Songs.edit = Song.active ? Song.song : null; showSongs(); };
+  $('#bSongsBack').onclick = () => { if (Songs.edit) { closeEditor(); return; } leaveSongs(); };
+  for (const b of document.querySelectorAll('#strip [data-step]')) b.onclick = e => { e.stopPropagation(); ensureCtx(); practiceStep(b.dataset.step); };
+  for (const b of document.querySelectorAll('#strip [data-nt]')) b.onclick = e => {
+    e.stopPropagation(); nudgeTarget = b.dataset.nt;
+    for (const x of document.querySelectorAll('#strip [data-nt]')) x.classList.toggle('sel', x === b);
+  };
+  for (const b of document.querySelectorAll('#strip [data-nd]')) b.onclick = e => { e.stopPropagation(); nudge(parseFloat(b.dataset.nd)); };
+  $('#sPrev').onclick = e => { e.stopPropagation(); walk(-1); };
+  $('#sNext').onclick = e => { e.stopPropagation(); walk(+1); };
+  $('#sFlag').onclick = e => { e.stopPropagation(); ensureCtx(); flagCurrent(); };
+  $('#strip').addEventListener('click', e => e.stopPropagation());
+  // long press on the pad flags the current phrase (song mode only)
+  const pad = $('#pad'); let lpT = null;
+  pad.addEventListener('pointerdown', () => { clearTimeout(lpT); lpT = setTimeout(() => { lpT = null; if (Song.active && sessionActive) { suppressTap = performance.now(); flagCurrent(); } }, CFG.LONG_PRESS_MS); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) pad.addEventListener(ev, () => { clearTimeout(lpT); lpT = null; });
+  // transport on the song editor
+  $('#tPlay').onclick = () => { ensureCtx(); if (scan) { finishScan(); return; } const t = Track.cur; if (!t) return; if (t.playing) t.pause(); else t.play(t.time()); };
+  for (const b of document.querySelectorAll('[data-seek]')) b.onclick = () => { const t = Track.cur; if (t) t.seek(t.time() + parseFloat(b.dataset.seek)); };
+  $('#tSetS').onclick = () => { const L = edLoop(); if (L && Track.cur) { L.s = +Track.cur.time().toFixed(2); if (L.e <= L.s) L.e = L.s + 4; saveSong(Songs.edit); renderSongs(); } };
+  $('#tSetE').onclick = () => { const L = edLoop(); if (L && Track.cur) { const t = +Track.cur.time().toFixed(2); if (t > L.s + 0.2) L.e = t; saveSong(Songs.edit); renderSongs(); } };
+  $('#tPrev').onclick = () => { ensureCtx(); const L = edLoop(); if (L && Track.cur) Track.cur.playSegment(L.s, L.e, { lead: S.leadIn }); };
+  setInterval(() => {
+    if (screen === 'songs' && Track.cur) { $('#tTime').textContent = fmtT(Track.cur.time()); $('#tPlay').textContent = scan ? 'Stop scan' : (Track.cur.playing ? '❚❚' : '▶'); }
+    if (screen === 'main' && Song.mode === 'practice') renderLyrPanel(false);
+  }, 150);
+  window.addEventListener('resize', () => requestAnimationFrame(placeYT));
+}
+let suppressTap = -1e9;
+
+/* ---------- Songs screen ---------- */
+function showSongs() { show('songs'); renderSongs(); if (Songs.edit) ensureSong(Songs.edit).then(() => { renderSongs(); }).catch(e => toast(e.message, 5000)); }
+function leaveSongs() { if (Track.cur) Track.cur.stop(); backToMain(); }
+function closeEditor() { if (scan) finishScan(); if (Track.cur) Track.cur.stop(); Songs.edit = null; updateYtSlots(); renderSongs(); }
+const edLoop = () => Songs.edit ? Songs.edit.loops[Songs.edit.loopIdx || 0] : null;
+
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in attrs || {}) { if (k === 'on') for (const ev in attrs.on) e.addEventListener(ev, attrs.on[ev]); else if (k in e && k !== 'list') e[k] = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  for (const k of kids) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+}
+function pickFile(accept) {
+  return new Promise(res => { const i = el('input', { type: 'file', accept }); i.style.display = 'none'; document.body.append(i);
+    i.onchange = () => { res(i.files[0] || null); i.remove(); }; i.click(); });
+}
+async function importAudio() {
+  const f = await pickFile('audio/*,video/*,.mp3,.wav,.m4a,.aac,.mp4');
+  if (!f) return;
+  const song = newSong({ title: f.name.replace(/\.[^.]+$/, ''), src: 'file', fileName: f.name });
+  try {
+    await DB.put('files', f, song.id);
+    ensureCtxQuiet(); const buf = await new Promise((res, rej) => f.arrayBuffer().then(ab => ctx.decodeAudioData(ab, res, rej)));
+    Track.buffers.clear(); Track.buffers.set(song.id, buf);
+    song.loops[0].e = Math.min(8, buf.duration);
+    try { song.beat = detectBeats(buf); } catch (e) { log('beat detect failed', e.message); }
+  } catch (e) { toast('Could not read that file: ' + (e.message || e), 6000); await DB.del('files', song.id).catch(() => {}); return; }
+  await saveSong(song, true); await loadSongs(); Songs.edit = Songs.list.find(s => s.id === song.id) || song; showSongs();
+}
+async function addYouTube() {
+  const url = prompt('Paste a YouTube link');
+  if (!url) return; const id = ytId(url); if (!id) { toast('That doesn’t look like a YouTube link'); return; }
+  const song = newSong({ title: 'YouTube ' + id, src: 'yt', yt: id, ytUrl: url });
+  await saveSong(song, true); await loadSongs(); Songs.edit = Songs.list.find(s => s.id === song.id) || song; showSongs();
+  setTimeout(() => { try { const d = ytTrack.p && ytTrack.p.getVideoData && ytTrack.p.getVideoData(); if (d && d.title) { Songs.edit.title = d.title; if (d.author) Songs.edit.artist = d.author; saveSong(Songs.edit); renderSongs(); } } catch (e) {} }, 2500);
+}
+function startPractice(song) {
+  Song.active = true; Song.song = song; Song.cur = null; Song.i = 0; Song.cycle = 0; Song.override = null;
+  ensureSong(song).catch(e => toast(e.message, 5000));
+  show('main'); setPlayMode(Song.mode); updateInfo();
+  if (sessionActive) runRoutine(true); else setState('idle', 'tap anywhere to start · ' + song.title, true);
+}
+function stopPractice() { Song.active = false; Song.running = false; newFlow(); setPlayMode(Song.mode); updateYtSlots(); updateInfo(); }
+
+function renderSongs() {
+  const body = $('#songsBody'); if (!body) return; body.innerHTML = '';
+  const song = Songs.edit;
+  $('#songMedia').classList.toggle('hidden', !song);
+  $('#songsTitle').textContent = song ? song.title : 'Songs';
+  updateYtSlots();
+  if (!song) return renderSongList(body);
+  const sec = t => body.append(el('h2', {}, t));
+  const row = (...k) => el('div', { className: 'actions' }, ...k);
+  const btn = (t, fn, cls) => el('button', { className: cls || '', on: { click: () => { ensureCtx(); fn(); } } }, t);
+
+  body.append(row(btn('▶ Practice this song', () => startPractice(song), ''), Song.active && Song.song && Song.song.id === song.id ? btn('Stop song mode', () => { stopPractice(); renderSongs(); }) : null));
+  sec('Song');
+  const ti = el('input', { type: 'text', value: song.title, placeholder: 'Title', on: { change: () => { song.title = ti.value; saveSong(song); } } });
+  const ar = el('input', { type: 'text', value: song.artist || '', placeholder: 'Artist', on: { change: () => { song.artist = ar.value; saveSong(song); } } });
+  body.append(el('div', { className: 'grid2' }, ti, ar));
+  body.append(el('div', { className: 'help' }, song.src === 'yt' ? 'Source: YouTube ' + song.yt : `Source: ${song.fileName || 'file'}` + (song.beat ? ` · about ${song.beat.bpm} BPM` : '') + (trackDur() ? ` · ${fmtT(trackDur())}` : '')));
+
+  // ---- loops
+  sec('Loops');
+  song.loops.forEach((L, i) => {
+    const on = i === (song.loopIdx || 0);
+    body.append(el('div', { className: 'li' + (on ? ' on' : '') },
+      el('span', { className: 'grow', on: { click: () => { song.loopIdx = i; saveSong(song); renderSongs(); } } }, `${on ? '● ' : ''}${L.name}  ${fmtT(L.s)}–${fmtT(L.e)}`),
+      el('button', { on: { click: () => { const n = prompt('Loop name', L.name); if (n) { L.name = n; saveSong(song); renderSongs(); } } } }, 'Rename'),
+      song.loops.length > 1 ? el('button', { on: { click: () => { song.loops.splice(i, 1); song.loopIdx = 0; saveSong(song); renderSongs(); } } }, '✕') : null));
+  });
+  const L = edLoop();
+  const fS = el('input', { type: 'text', value: fmtT(L.s), on: { change: () => { const v = parseT(fS.value); if (!isNaN(v)) { L.s = Math.max(0, v); if (L.e <= L.s) L.e = L.s + 1; saveSong(song); } renderSongs(); } } });
+  const fE = el('input', { type: 'text', value: fmtT(L.e), on: { change: () => { const v = parseT(fE.value); if (!isNaN(v) && v > L.s) { L.e = v; saveSong(song); } renderSongs(); } } });
+  body.append(el('div', { className: 'grid2' }, el('label', {}, 'Start ', fS), el('label', {}, 'End ', fE)));
+  let tgt = renderSongs.tgt || 'b';
+  const tg = el('div', { className: 'chips' }, ...[['s', 'Start'], ['e', 'End'], ['b', 'Both']].map(([k, t]) => el('button', { className: k === tgt ? 'keybtn sel' : 'keybtn', on: { click: () => { renderSongs.tgt = k; renderSongs(); } } }, t)));
+  const nd = d => { const dur = trackDur() || 1e9; if (tgt === 's') L.s = Math.max(0, Math.min(L.e - 0.2, L.s + d)); else if (tgt === 'e') L.e = Math.min(dur, Math.max(L.s + 0.2, L.e + d)); else { const len = L.e - L.s; L.s = Math.max(0, Math.min(dur - len, L.s + d)); L.e = L.s + len; } L.s = +L.s.toFixed(2); L.e = +L.e.toFixed(2); saveSong(song); renderSongs(); };
+  body.append(tg, el('div', { className: 'chips' }, ...[-27, -9, -3, -1, -0.3, -0.1, 0.1, 0.3, 1, 3, 9, 27].map(d => el('button', { on: { click: () => nd(d) } }, (d > 0 ? '+' : '−') + Math.abs(d)))));
+  body.append(row(btn('+ New loop', () => { song.loops.push({ name: 'Loop ' + (song.loops.length + 1), s: L.e, e: L.e + (L.e - L.s) }); song.loopIdx = song.loops.length - 1; saveSong(song); renderSongs(); }),
+    song.beat && Track.cur && Track.cur.kind === 'file' ? btn('Snap loop to beats', () => { L.s = +snapBeat(song.beat, L.s).toFixed(2); L.e = +snapBeat(song.beat, L.e).toFixed(2); if (L.e <= L.s) L.e = +(L.s + song.beat.period * 4).toFixed(2); saveSong(song); renderSongs(); }) : null));
+
+  // ---- routine
+  sec('Practice routine');
+  const sel = el('select', { on: { change: () => { S.section = sel.value; saveSettings(); } } });
+  for (const [v, t] of [['loop', 'This loop'], ['walk', 'Walk the song (phrase by phrase)'], ['random', 'Random phrase'], ['tough', 'Tough phrases (all songs)']]) sel.append(el('option', { value: v, selected: S.section === v }, t));
+  body.append(el('label', { className: 'row' }, el('span', { className: 'lab' }, 'Section'), sel));
+  const rt = el('input', { type: 'text', value: S.routine, on: { input: () => { S.routine = rt.value; saveSettings(); prev.textContent = routinePreview(); } } });
+  const prev = el('div', { className: 'help' }, routinePreview());
+  body.append(rt, prev);
+  body.append(el('div', { className: 'chips' }, ...ROUTINE_PRESETS.map(([n, r]) => el('button', { on: { click: () => { S.routine = r; saveSettings(); renderSongs(); } } }, n))));
+  const add = t => { S.routine = (S.routine.trim() ? S.routine.trim() + (t === ']' ? '' : ' · ') : '') + t; S.routine = S.routine.replace(/\[ · /g, '[').replace(/ · \]/g, ']'); saveSettings(); renderSongs(); };
+  body.append(el('div', { className: 'chips' }, ...['L', 'R', 'S', 'P', 'tap', '[', ']', '×2', '×3'].map(t => el('button', { on: { click: () => t.startsWith('×') ? (S.routine = S.routine.trim() + ' ' + t, saveSettings(), renderSongs()) : add(t) } }, t)),
+    el('button', { on: { click: () => { S.routine = S.routine.trim().replace(/(\s*·\s*)?(\[|\]|[×x*]\s*\d+|tap|[LRSP])\s*$/i, ''); saveSettings(); renderSongs(); } } }, '⌫')));
+  body.append(el('div', { className: 'help' }, 'L listen · R record with track · S record over silence · P play back · tap = wait for a tap or “take”. Brackets group steps; ×N repeats. In Walk mode the section moves on every ' + S.walkEvery + ' cycle(s) (Settings).'));
+
+  // ---- phrases
+  sec(`Phrases (${song.phrases.length})`);
+  body.append(row(
+    song.lyrics.lrc.length ? btn('From timed lyrics', () => { song.phrases = phrasesFromLyrics(song); song.phraseSrc = 'lyrics'; saveSong(song); renderSongs(); }) : null,
+    btn(scan ? 'Scanning… (Stop scan above)' : 'From my singing', () => { if (!scan) startScan(song); }),
+    song.beat && Track.cur && Track.cur.kind === 'file' ? btn('Every 2 bars', () => { song.phrases = phrasesFromBars(song, 2); song.phraseSrc = 'bars'; saveSong(song); renderSongs(); }) : null,
+    song.beat && Track.cur && Track.cur.kind === 'file' ? btn('Every 4 bars', () => { song.phrases = phrasesFromBars(song, 4); song.phraseSrc = 'bars'; saveSong(song); renderSongs(); }) : null,
+    song.phrases.length ? btn('Clear', () => { song.phrases = []; saveSong(song); renderSongs(); }) : null));
+  if (song.phraseSrc === 'lyrics') {
+    body.append(el('div', { className: 'chips' }, el('span', { className: 'help' }, `Lyric offset ${(song.lyrics.offset || 0).toFixed(1)} s `),
+      ...[-1, -0.3, -0.1, 0.1, 0.3, 1].map(d => el('button', { on: { click: () => { song.lyrics.offset = +((song.lyrics.offset || 0) + d).toFixed(2); song.phrases = phrasesFromLyrics(song); saveSong(song); renderSongs(); } } }, (d > 0 ? '+' : '−') + Math.abs(d)))));
+  }
+  song.phrases.forEach((p, i) => {
+    const t = findTough(song, p.s, p.e, true);
+    body.append(el('div', { className: 'li' },
+      el('span', { className: 'grow' + (t ? ' tough' : '') }, `${i + 1}. ${fmtT(p.s)}–${fmtT(p.e)}  ${p.label || ''}`),
+      el('button', { on: { click: () => { ensureCtx(); Track.cur && Track.cur.playSegment(p.s, p.e, { lead: S.leadIn }); } } }, '▶'),
+      el('button', { on: { click: () => { song.loops.push({ name: (p.label || 'Phrase ' + (i + 1)).slice(0, 24), s: p.s, e: p.e }); song.loopIdx = song.loops.length - 1; saveSong(song); renderSongs(); } } }, '→ loop'),
+      el('button', { on: { click: () => { song.phrases.splice(i, 1); saveSong(song); renderSongs(); } } }, '✕')));
+  });
+
+  // ---- tough
+  const tl = (song.tough || []).filter(t => t.flagged || t.suggested);
+  sec(`Tough phrases (${tl.filter(t => t.flagged).length} flagged, ${tl.filter(t => t.suggested).length} suggested)`);
+  if (!tl.length) body.append(el('div', { className: 'help' }, 'Hold the pad for about 1 second while practicing to flag a phrase. Phrases that score low over several takes are suggested here.'));
+  for (const t of tl) {
+    const avg = t.scores.length ? Math.round(100 * t.scores.slice(-5).reduce((a, x) => a + x.sc, 0) / Math.min(5, t.scores.length)) + '% in tune' : 'no scores yet';
+    body.append(el('div', { className: 'li' },
+      el('span', { className: 'grow' + (t.flagged ? ' tough' : '') }, `${t.flagged ? '⚑' : '?'} ${fmtT(t.s)}–${fmtT(t.e)} ${t.label || ''} · ${avg}`),
+      t.suggested ? el('button', { on: { click: () => { t.flagged = true; t.suggested = false; saveSong(song); renderSongs(); } } }, 'Approve') : null,
+      el('button', { on: { click: () => { t.flagged = false; t.suggested = false; saveSong(song); renderSongs(); } } }, t.flagged ? 'Unflag' : 'Dismiss')));
+  }
+
+  // ---- lyrics
+  sec('Lyrics');
+  const ta = el('textarea', { placeholder: 'Paste lyrics here (shown in Practice mode)', value: song.lyrics.text || '', on: { change: () => { song.lyrics.text = ta.value; saveSong(song); } } });
+  body.append(ta);
+  const lk = el('input', { type: 'url', placeholder: 'Link to a lyrics page (opens in Safari)', value: song.lyrics.link || '', on: { change: () => { song.lyrics.link = lk.value.trim(); saveSong(song); renderSongs(); } } });
+  body.append(lk);
+  const lst = el('div', { className: 'help' }, song.lyrics.lrc.length ? `Timed lyrics: ${song.lyrics.lrc.length} lines` : 'No timed lyrics yet.');
+  body.append(row(
+    btn('Import .lrc file', async () => { const f = await pickFile('.lrc,.txt,text/plain'); if (!f) return; song.lyrics.lrc = parseLRC(await f.text()); if (!song.lyrics.text) song.lyrics.text = song.lyrics.lrc.map(x => x.text).join('\n'); saveSong(song); renderSongs(); }),
+    btn('Look up on LRCLIB', async () => { lst.textContent = 'Looking up “' + song.title + '” by “' + (song.artist || '?') + '”…'; try { lst.textContent = await lrclibLookup(song); saveSong(song); setTimeout(renderSongs, 1200); } catch (e) { lst.textContent = 'LRCLIB lookup failed: ' + e.message + ' (check the title and artist above)'; } }),
+    song.lyrics.link ? btn('Open lyrics link', () => window.open(song.lyrics.link, '_blank')) : null,
+    song.lyrics.lrc.length ? btn('Remove timed lyrics', () => { song.lyrics.lrc = []; saveSong(song); renderSongs(); }) : null));
+  body.append(lst);
+
+  sec('Remove');
+  body.append(row(btn('Delete this song', async () => {
+    if (await ask(`Delete “${song.title}”, its loops, phrases and flags? Recorded takes are not affected.`, ['Delete', 'Cancel']) !== 0) return;
+    if (Song.song && Song.song.id === song.id) stopPractice();
+    await DB.del('songs', song.id).catch(() => {}); await DB.del('files', song.id).catch(() => {});
+    if (Track.songId === song.id) { if (Track.cur) Track.cur.stop(); Track.cur = null; Track.songId = null; }
+    Songs.edit = null; await loadSongs(); renderSongs();
+  }, 'tough')));
+}
+function routinePreview() {
+  const st = parseRoutine(S.routine);
+  return st.length ? `${st.length} steps per cycle: ` + st.map(x => x.t === 'T' ? '⏸' : x.t).join(' ') : 'Routine is empty';
+}
+function renderSongList(body) {
+  body.append(el('div', { className: 'actions' },
+    el('button', { on: { click: () => { ensureCtx(); addYouTube(); } } }, '+ YouTube link'),
+    el('button', { on: { click: () => { ensureCtx(); importAudio(); } } }, '+ Import audio file'),
+    Song.active ? el('button', { on: { click: () => { stopPractice(); renderSongs(); } } }, 'Free singing (no track)') : null));
+  if (!Songs.list.length) body.append(el('div', { className: 'help' }, 'No songs yet. Add a YouTube link, or import an MP3, WAV or M4A from the Files app (iCloud Drive, Google Drive app, or on the phone).'));
+  for (const so of Songs.list) {
+    const nt = (so.tough || []).filter(t => t.flagged).length;
+    body.append(el('div', { className: 'songItem' },
+      el('div', { className: 't' }, so.title, el('small', {}, `${so.artist ? so.artist + ' · ' : ''}${so.src === 'yt' ? 'YouTube' : 'file'} · ${so.loops.length} loop(s) · ${so.phrases.length} phrases${nt ? ` · ${nt} tough` : ''}`)),
+      el('button', { on: { click: () => { ensureCtx(); Songs.edit = so; showSongs(); } } }, 'Open'),
+      el('button', { on: { click: () => { ensureCtx(); startPractice(so); } } }, '▶')));
+  }
+  body.append(el('div', { className: 'help' }, 'Song mode exports only your singing, never the backing track. Lyrics and video show only in Practice mode; Drive mode stays one big tap target.'));
+}
+
 
 /* =====================================================================
    VOICE COMMANDS ("take", "again") via webkitSpeechRecognition.
@@ -718,7 +1614,7 @@ const Voice = {
     if (this.failed) return 'Fell back to level trigger and tap (' + this.reason + ')';
     return this.running ? 'Listening for “take” / “again”' : 'Ready (listens only while LISTENING / WAITING)';
   },
-  wanted() { return this.active() && sessionActive && screen === 'main' && (STATE === 'listening' || STATE === 'waiting') && document.visibilityState === 'visible'; },
+  wanted() { return this.active() && sessionActive && screen === 'main' && (STATE === 'listening' || STATE === 'waiting' || STATE === 'swait') && document.visibilityState === 'visible'; },
   update() { if (this.wanted()) { if (!this.running) this.start(); } else if (this.running) this.stop(); },
   start() {
     try {
@@ -739,7 +1635,7 @@ const Voice = {
     if (this.errs.length >= 5) this.fail('repeated ' + x);
   },
   onResult(e) {
-    if (!(STATE === 'listening' || STATE === 'waiting')) return;          // ignore anything heard at other times
+    if (!(STATE === 'listening' || STATE === 'waiting' || STATE === 'swait')) return;   // ignore anything heard at other times
     const now = performance.now(); if (now - this.lastCmd < 1500) return;
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const res = e.results[i];
@@ -774,7 +1670,14 @@ document.addEventListener('visibilitychange', () => {
    GRAND STAFF DRAWING (canvas)
    Diatonic index: octave*7 + letter (C=0..B=6). C4 = 28, C2 = 14, A5 = 40.
    ===================================================================== */
-const DIA_TOP = 43, DIA_BOT = 11;
+let DIA_TOP = 43, DIA_BOT = 11;
+/* v2 transposition: written = sounding + TR(). transKey is the instrument's key as a pitch class
+   (B-flat = 10 -> +2 semitones, E-flat = 3 -> +9, F = 5 -> +7), plus an optional octave shift. */
+const TR = () => ((12 - (S.transKey | 0)) % 12) + 12 * (S.transOct | 0);
+function updateStaffRange() {   // grand staff, extended when the instrument's written range goes past it
+  const P = PRESETS[S.instrument] || PRESETS.voice, t = TR();
+  DIA_TOP = Math.max(43, dia(P.hi + t) + 2); DIA_BOT = Math.min(11, dia(P.lo + t) - 2);
+}
 const TREBLE = [30, 32, 34, 36, 38], BASS = [18, 20, 22, 24, 26];
 const dia = n => (Math.floor(n / 12) - 1) * 7 + LETTER_OF_PC[((n % 12) + 12) % 12];
 function diaF(m) {        // continuous diatonic position for a fractional MIDI value
@@ -789,7 +1692,7 @@ function drawStaffLines(g, x0, x1, h, withClefs) {
   for (const d of TREBLE.concat(BASS)) { g.moveTo(x0, y(d)); g.lineTo(x1, y(d)); }
   g.stroke();
   g.strokeStyle = 'rgba(255,255,255,.12)'; g.setLineDash([4, 6]); g.beginPath();   // faint guides for ledger lines
-  for (const d of [14, 16, 28, 40, 42]) { g.moveTo(x0, y(d)); g.lineTo(x1, y(d)); }
+  for (const d of [14, 16, 28, 40, 42, 44].filter(d => d < DIA_TOP && d > DIA_BOT)) { g.moveTo(x0, y(d)); g.lineTo(x1, y(d)); }
   g.stroke(); g.setLineDash([]);
   if (withClefs) {
     g.fillStyle = 'rgba(255,255,255,.8)'; g.textBaseline = 'middle'; g.textAlign = 'left';
@@ -798,32 +1701,42 @@ function drawStaffLines(g, x0, x1, h, withClefs) {
   }
 }
 function drawRefBand(g, x0, x1, h, ref) {
-  if (ref == null) return; const { hs, y } = staffGeom(h), yy = y(diaF(ref));
+  if (ref == null) return; const { hs, y } = staffGeom(h), yy = y(diaF(ref + TR()));   // ref sounds at concert pitch
   g.fillStyle = 'rgba(120,170,255,.18)'; g.fillRect(x0, yy - hs * 0.6, x1 - x0, hs * 1.2);
   g.fillStyle = 'rgba(160,200,255,.85)'; g.font = `${Math.max(11, hs * 1.4)}px system-ui`; g.textAlign = 'right'; g.textBaseline = 'bottom';
-  g.fillText('ref ' + noteName(ref), x1 - 4, yy - hs * 0.7);
+  g.fillText('ref ' + noteName(ref + TR()) + (TR() ? ' (concert ' + noteName(ref) + ')' : ''), x1 - 4, yy - hs * 0.7);
 }
-// pts: array of [t, midi|null]; draws the part between tA and tB at x = xOf(t)
+// pts: array of [t, midi|null, raw|null] (sounding pitch); draws the part between tA and tB at x = xOf(t).
+// v2: points are joined into one line across dropouts up to bridgeMs; showRaw adds the unfiltered pitch in grey.
 function drawTrace(g, h, pts, tA, tB, xOf, alpha) {
-  const { hs, y } = staffGeom(h); g.lineWidth = Math.max(3, hs * 0.55); g.lineCap = 'round'; g.globalAlpha = alpha;
+  const { hs, y } = staffGeom(h), t = TR(), gap = Math.max(0.03, S.bridgeMs / 1000 + 0.025);
   let lo = 0, hi = pts.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (pts[mid][0] < tA) lo = mid + 1; else hi = mid; }
+  const from = Math.max(0, lo - 1);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  if (S.showRaw) {
+    g.globalAlpha = alpha * 0.45; g.strokeStyle = '#9a9a9a'; g.lineWidth = Math.max(1.5, hs * 0.22); g.beginPath(); let pr = null;
+    for (let i = from; i < pts.length && pts[i][0] <= tB; i++) { const p = pts[i]; if (p[2] == null) { continue; }
+      const x = xOf(p[0]), yy = y(diaF(p[2] + t)); if (pr && p[0] - pr < gap) g.lineTo(x, yy); else g.moveTo(x, yy); pr = p[0]; }
+    g.stroke();
+  }
+  g.globalAlpha = alpha; g.lineWidth = Math.max(3, hs * 0.55);
   let prev = null;
-  for (let i = Math.max(0, lo - 1); i < pts.length && pts[i][0] <= tB; i++) {
+  for (let i = from; i < pts.length && pts[i][0] <= tB; i++) {
     const p = pts[i];
-    if (p[1] == null) { prev = null; continue; }
-    const x = xOf(p[0]), yy = y(diaF(p[1]));
-    if (prev && p[0] - prev[0] < 0.08) {
-      g.strokeStyle = intonationColor(100 * (p[1] - Math.round(p[1]))); g.beginPath(); g.moveTo(prev[2], prev[3]); g.lineTo(x, yy); g.stroke();
-    } else { g.fillStyle = intonationColor(100 * (p[1] - Math.round(p[1]))); g.beginPath(); g.arc(x, yy, g.lineWidth / 2, 0, 7); g.fill(); }
+    if (p[1] == null) { if (prev && p[0] - prev[0] >= gap) prev = null; continue; }
+    const x = xOf(p[0]), yy = y(diaF(p[1] + t)), col = intonationColor(100 * (p[1] - Math.round(p[1])));
+    if (prev && p[0] - prev[0] < gap && Math.abs(p[1] - prev[1]) < 3) {
+      g.strokeStyle = col; g.beginPath(); g.moveTo(prev[2], prev[3]); g.lineTo(x, yy); g.stroke();
+    } else { g.fillStyle = col; g.beginPath(); g.arc(x, yy, g.lineWidth / 2, 0, 7); g.fill(); }
     prev = [p[0], p[1], x, yy];
   }
   g.globalAlpha = 1;
 }
-function drawNoteHead(g, h, x, m) {
-  const { hs, y } = staffGeom(h), n = Math.round(m), d = dia(n), yy = y(d), col = intonationColor(100 * (m - n));
+function drawNoteHead(g, h, x, ms) {
+  const m = ms + TR(), { hs, y } = staffGeom(h), n = Math.round(m), d = dia(n), yy = y(d), col = intonationColor(100 * (m - n));
   g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.4; g.beginPath();      // ledger lines
   const led = []; if (d <= 16) for (let k = 16; k >= d; k -= 2) led.push(k);
-  if (d >= 40) for (let k = 40; k <= d; k += 2) led.push(k);
+  if (d >= 40) for (let k = 40; k <= d; k += 2) led.push(k);   // ledger lines above the treble staff
   if (d === 28) led.push(28);
   for (const k of led) { g.moveTo(x - hs * 2.2, y(k)); g.lineTo(x + hs * 2.2, y(k)); }
   g.stroke();
@@ -846,7 +1759,9 @@ function drawMain() {
   let pts = liveTrail, now = frameClock, future = false, ref = null;
   if (play && ctx && (STATE === 'playback')) {
     pts = play.take.meta.pitch; now = Math.max(0, ctx.currentTime - play.t0 - outLatency()); future = true; ref = play.take.meta.ref;
-  } else if (STATE === 'recording' && rec) { pts = rec.pitch; now = rec.len / sr; ref = rec.ref; }
+  } else if (play && ctx && STATE === 'splay') {
+    pts = play.take.meta.pitch; now = Math.max(0, ctx.currentTime - play.t0 - outLatency()); future = true;
+  } else if ((STATE === 'recording' || STATE === 'srec') && rec && rec.pitch && (rec.on || STATE === 'recording')) { pts = rec.pitch; now = rec.len / sr; ref = rec.ref; }
   else if (STATE === 'reference' || STATE === 'listening') ref = curRef;
   else if (STATE === 'playback' || STATE === 'loopwait') pts = [];
   drawRefBand(g, x0, w, h, ref);
@@ -858,12 +1773,12 @@ function drawMain() {
   let cur = null;
   for (let i = pts.length - 1; i >= 0 && i >= pts.length - 400; i--) { const p = pts[i]; if (p[0] > now) continue; if (now - p[0] > 0.15) break; if (p[1] != null) { cur = p[1]; break; } }
   if (cur != null) drawNoteHead(g, h, headX, cur);
-  const txt = cur == null ? '–|' : noteName(Math.round(cur)) + '|' + Math.round(100 * (cur - Math.round(cur)));
+  const txt = cur == null ? '–|' : noteName(Math.round(cur + TR())) + '|' + Math.round(100 * (cur - Math.round(cur)));
   if (txt !== lastReadout) {
     lastReadout = txt;
     if (cur == null) { $('#noteBig').textContent = '–'; $('#noteBig').style.color = '#666'; $('#centsBig').textContent = ''; }
     else { const c = Math.round(100 * (cur - Math.round(cur))), col = intonationColor(c);
-      $('#noteBig').textContent = noteName(Math.round(cur)); $('#noteBig').style.color = col;
+      $('#noteBig').textContent = noteName(Math.round(cur + TR())); $('#noteBig').style.color = col;
       $('#centsBig').textContent = (c > 0 ? '+' : c < 0 ? '−' : '±') + Math.abs(c) + '¢'; $('#centsBig').style.color = col; }
   }
   // level meter: -80..0 dBFS
@@ -877,8 +1792,29 @@ function loop() { requestAnimationFrame(loop); if (screen === 'main') drawMain()
    SETTINGS SCREEN (generated from a schema)
    ===================================================================== */
 const noteOpts = (lo = MIDI_MIN, hi = MIDI_MAX) => { const o = []; for (let m = lo; m <= hi; m++) o.push([m, noteName(m)]); return o; };
+const KEY_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+const COMMON_KEYS = [0, 10, 3];   // C, B-flat, E-flat
 const SCHEMA = [
-  { sec: 'After each take' },
+  { sec: 'Instrument & pitch display' },
+  { k: 'instrument', label: 'Instrument preset', type: 'select', opts: Object.keys(PRESETS).map(k => [k, PRESETS[k].name]),
+    help: () => { const P = PRESETS[S.instrument]; return `Sounding range ${noteName(P.lo)}–${noteName(P.hi)}. Choosing a preset also sets smoothing, blip filter, octave-jump rejection, confidence gate and key.`; } },
+  { k: 'transKey', label: 'Instrument key (transposition)', type: 'keys',
+    help: () => S.transKey ? `Written = sounding + ${TR()} semitones. Notes and staff show written pitch; reference tones sound at concert pitch.` : 'Concert pitch (no transposition).' },
+  { k: 'transOct', label: 'Extra octave', type: 'select', opts: [['-1', '−1 octave'], ['0', 'None'], ['1', '+1 octave']], cast: Number },
+  { k: 'smooth', label: 'Smoothing', type: 'range', min: 0, max: 0.95, step: 0.05, help: '0 = raw. Higher = steadier line, slower to follow quick changes.' },
+  { k: 'blipMs', label: 'Ignore blips shorter than', type: 'range', min: 0, max: 200, step: 10, unit: ' ms' },
+  { k: 'bridgeMs', label: 'Join line across gaps up to', type: 'range', min: 20, max: 500, step: 10, unit: ' ms' },
+  { k: 'octReject', label: 'Reject sudden octave jumps', type: 'check', help: 'Hides one-off octave errors; a real leap that lasts 60 ms or more still shows.' },
+  { k: 'showRaw', label: 'Show raw pitch (grey line)', type: 'check' },
+  { sec: 'Song mode (backing tracks)' },
+  { k: 'leadIn', label: 'Lead-in before the loop', type: 'range', min: 0, max: 3, step: 0.5, unit: ' s' },
+  { k: 'walkEvery', label: 'Walk: move on every', type: 'range', min: 1, max: 10, step: 1, unit: ' cycle(s)' },
+  { k: 'randomScope', label: 'Random phrase from', type: 'select', opts: [['song', 'This song'], ['all', 'All songs']] },
+  { k: 'trackVol', label: 'Backing-track volume', type: 'range', min: 0, max: 1, step: 0.05, pct: true },
+  { k: 'toughThresh', label: 'Suggest as tough below', type: 'range', min: 0.1, max: 0.9, step: 0.05, pct: true, help: 'Share of sung time inside the green band, averaged over the last 3 takes.' },
+  { k: 'retireThresh', label: 'Retire tough phrase at', type: 'range', min: 0.3, max: 1, step: 0.05, pct: true },
+  { k: 'retireSessions', label: '...for this many sessions', type: 'range', min: 1, max: 10, step: 1 },
+  { sec: 'After each take (free singing)' },
   { k: 'nextMode', label: 'Next take', type: 'select', opts: [['auto', 'AUTO — straight to next take'], ['wait', 'WAIT — tap, sing, or say “take”']] },
   { k: 'silenceSec', label: 'Silence ends take', type: 'range', min: 1, max: 10, step: 1, unit: ' s' },
   { k: 'fixedOn', label: 'Fixed-length limit', type: 'check' },
@@ -933,6 +1869,13 @@ function renderSettings() {
       val = document.createElement('span'); val.className = 'val'; val.textContent = fmt(S[f.k]);
       inp.oninput = () => { S[f.k] = +inp.value; val.textContent = fmt(S[f.k]); changed(f); };
       row.appendChild(inp); row.appendChild(val);
+    } else if (f.type === 'keys') {
+      row.style.flexWrap = 'wrap';
+      const box = document.createElement('div'); box.className = 'chips'; box.style.width = '100%';
+      KEY_NAMES.forEach((n, pc) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n;
+        b.className = 'keybtn' + (COMMON_KEYS.includes(pc) ? ' common' : '') + (S.transKey === pc ? ' sel' : '');
+        b.onclick = e => { e.preventDefault(); S.transKey = pc; changed(f); renderSettings(); }; box.appendChild(b); });
+      row.appendChild(box);
     } else if (f.type === 'check') {
       inp = document.createElement('input'); inp.type = 'checkbox'; inp.checked = !!S[f.k];
       inp.onchange = () => { S[f.k] = inp.checked; changed(f); }; row.appendChild(inp);
@@ -943,7 +1886,7 @@ function renderSettings() {
       if (f.type === 'device') { opts = [['', 'Default (system choice)']].concat(devices.map((d, i) => [d.deviceId, d.label || 'Input ' + (i + 1)]));
         if (!devices.length) opts.push(['__none', '(start a session to list inputs)']); }
       for (const [v, t] of opts) { const o = document.createElement('option'); o.value = v; o.textContent = t; if (String(S[f.k]) === String(v)) o.selected = true; inp.appendChild(o); }
-      inp.onchange = () => { if (inp.value === '__none') return; S[f.k] = f.type === 'note' ? +inp.value : inp.value; changed(f); };
+      inp.onchange = () => { if (inp.value === '__none') return; S[f.k] = f.type === 'note' || f.cast ? +inp.value : inp.value; changed(f); };
       row.appendChild(inp);
     }
     wrap.appendChild(row);
@@ -953,7 +1896,10 @@ function renderSettings() {
   refreshSettingsVisibility();
 }
 function changed(f) {
+  if (f.k === 'instrument') { const P = PRESETS[S.instrument]; Object.assign(S, { smooth: P.smooth, blipMs: P.blipMs, octReject: P.octReject, clarity: P.clarity, transKey: P.transKey }); }
+  if (f.k === 'instrument' || f.k === 'transKey' || f.k === 'transOct') updateStaffRange();
   saveSettings(); refreshSettingsVisibility();
+  if (f.k === 'instrument') renderSettings();
   if (f.k === 'inputId' && ctx && procNode) openMic().then(() => renderSettings()).catch(e => toast('Could not open that input: ' + e.message));
   if (f.k === 'voice' || f.k === 'refMode' || f.k === 'refOn' || f.k === 'fixedOn' || f.k === 'loops' || f.k === 'refSound' || f.k === 'cues' || f.k.startsWith('ladder') || f.k.startsWith('range')) refreshSettingsVisibility();
   if (f.k === 'refMode' || f.k.startsWith('ladder')) refState = { cur: null, dir: 1, done: false, last: null };   // restart the ladder
@@ -984,7 +1930,7 @@ function renderReview() {
     const box = document.createElement('div'); box.className = 'take';
     const th = document.createElement('div'); th.className = 'th';
     const lab = document.createElement('span');
-    lab.textContent = `Take ${meta.n} · ${meta.dur.toFixed(1)} s` + (meta.ref != null ? ` · ref ${noteName(meta.ref)}` : '') + ` · ${meta.trigger} → ${meta.end}`;
+    lab.textContent = `Take ${meta.n} · ${meta.dur.toFixed(1)} s` + (meta.song ? ` · ${meta.song} · ${meta.label}` : '') + (meta.ref != null ? ` · ref ${noteName(meta.ref)}` : '') + ` · ${meta.trigger} → ${meta.end}` + (meta.score != null ? ` · ${Math.round(meta.score * 100)}% in tune` : '');
     const b = document.createElement('button'); b.textContent = '▶ Play';
     b.onclick = () => { ensureCtx(); reviewPlay(meta, box, b); };
     th.appendChild(lab); th.appendChild(b); box.appendChild(th);
@@ -1237,19 +2183,26 @@ async function exportSession() {
    NAVIGATION, DIALOGS, BOOT
    ===================================================================== */
 function show(name) {
-  screen = name; for (const id of ['main', 'settings', 'review']) $('#' + id).classList.toggle('hidden', id !== name);
+  screen = name; for (const id of ['main', 'settings', 'review', 'songs']) $('#' + id).classList.toggle('hidden', id !== name);
   if (name !== 'review') stopReviewPlay();
   if (name === 'main') requestAnimationFrame(sizeMain);
+  $('#strip').classList.toggle('hidden', !(Song.active && Song.mode === 'practice'));
+  updateYtSlots();
   Voice.update();
 }
 async function pauseFlow() {
-  if (!sessionActive) return;
-  if (STATE === 'recording') await stopRecording('paused', false); else newFlow();
-  setState('waiting', 'paused', true);
+  if (scan) finishScan();
+  if (!sessionActive) { newFlow(); return; }
+  if (STATE === 'recording') await stopRecording('paused', false);
+  else if (STATE === 'srec') { finishSegRec(true); newFlow(); }
+  else newFlow();
+  Song.running = false;
+  setState(Song.active ? 'swait' : 'waiting', 'paused', true);
 }
 function backToMain() {
   show('main');
-  if (sessionActive) { guardUntil = frameClock + CFG.OUTPUT_GUARD_MS / 1000; setState('waiting'); }
+  if (sessionActive && Song.active) runRoutine(true);
+  else if (sessionActive) { guardUntil = frameClock + CFG.OUTPUT_GUARD_MS / 1000; setState('waiting'); }
   else setState('idle', session && session.takes.length && !session.exported ? 'tap to resume or export the last session' : '', true);
 }
 function ask(text, labels) {
@@ -1307,7 +2260,7 @@ function wire() {
 }
 
 async function boot() {
-  loadSettings(); wire(); sizeMain(); requestAnimationFrame(loop);
+  loadSettings(); updateStaffRange(); wire(); wireV2(); sizeMain(); requestAnimationFrame(loop);
   $('#buildInfo').textContent = 'Spoken markers: ' + (VOICE ? 'embedded clips (' + Object.keys(VOICE.w).length + ' words)' : 'not embedded — tone pattern used');
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(e => log('SW failed', e.message));
   setState('idle', null, true);
@@ -1320,6 +2273,7 @@ async function boot() {
       if (!session && s.takes.length) session = s; else await deleteSession(s);
     }
   } catch (e) { log('IndexedDB unavailable — takes will only be kept in memory', e && e.message); toast('Storage unavailable: a reload will lose takes'); }
+  await loadSongs();
   updateInfo();
   if (session && (!session.finished || !session.exported)) offerResume();
 }

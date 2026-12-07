@@ -1,6 +1,6 @@
 // Vocal Loop service worker: cache-first with background refresh, so it starts offline
 // (and doesn't hang on a weak cell signal in the car). Bump CACHE to force an update.
-const CACHE = 'vocal-loop-v1';
+const CACHE = 'vocal-loop-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
