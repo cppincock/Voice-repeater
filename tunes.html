@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tune caller</title>
+<meta name="claude:search" content="A phone tool for calling tunes on stage. Touch a letter and a number in two rows, press Show, and the work number fills the sideways screen in huge type on black. Double tap to return to the rows. Similar to a cue card or big text sign.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Tune caller">
+<meta name="theme-color" content="#000000">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:dark;background:#000;color:#fff;font:600 17px/1.2 -apple-system,BlinkMacSystemFont,system-ui,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+/* #safe is the usable part of the glass; #app is always wider than tall, turned by script when the phone is upright */
+#safe{position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left)}
+#app{position:absolute;top:0;left:0;transform-origin:0 0}
+.screen{position:absolute;inset:0}
+[hidden]{display:none!important}
+button{font:inherit;color:#fff;background:#2b2b2b;border:0;border-radius:12px;min-height:44px;min-width:44px;touch-action:none}
+button:active{background:#4a4a4a}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#pick{display:grid;grid-template-rows:1fr 1fr auto;gap:8px;padding:6px 8px 8px}
+/* A strip is one row of values, each with an equal share of the width, and a magnified copy of the chosen one above it.
+   The whole strip takes touches; sliding along it changes the choice. */
+.strip{position:relative;cursor:pointer;touch-action:none;border-radius:12px;background:#161616}
+.marks i{position:absolute;bottom:4px;height:44px;line-height:44px;font-style:normal;text-align:center;color:#d0d0d0;white-space:nowrap}
+.marks .on{border-radius:6px;background:var(--c);color:#000;font-weight:800}
+.zoom{position:absolute;top:4px;border-radius:12px;background:var(--c);color:#000;font-weight:800;text-align:center}
+.letters{--c:#ffd60a}.numbers{--c:#fff}
+.foot{display:flex;gap:8px}
+#show{flex:1;min-height:56px;font-size:26px;font-weight:800;background:#ffd60a;color:#000}
+#show:active{background:#fff}
+#range{padding:0 18px;color:#ddd}
+#set{display:flex;flex-direction:column;justify-content:center;gap:16px;padding:12px 24px;background:#000}
+.opt{display:flex;align-items:center;gap:12px}.opt span{flex:1;font-size:20px}.opt b{width:64px;text-align:center;font-size:30px}
+.opt button{width:56px;font-size:26px}
+#done{background:#ffd60a;color:#000;min-height:52px}
+#big canvas{position:absolute;inset:0;width:100%;height:100%}
+#hint{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:8px;background:#000;white-space:nowrap;font-size:15px;color:#ddd;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="safe"><div id="app">
+  <div id="pick" class="screen">
+    <div class="strip letters" id="L" role="slider" tabindex="0" aria-label="Letter"><div class="marks" aria-hidden="true"></div><div class="zoom" aria-hidden="true"></div></div>
+    <div class="strip numbers" id="N" role="slider" tabindex="0" aria-label="Number"><div class="marks" aria-hidden="true"></div><div class="zoom" aria-hidden="true"></div></div>
+    <div class="foot"><button id="range">Range</button><button id="show">Show</button></div>
+  </div>
+  <div id="set" class="screen" hidden>
+    <div class="opt"><span>Last letter in the book</span><button data-m="maxL" data-d="-1" aria-label="Earlier letter">−</button><b id="ml"></b><button data-m="maxL" data-d="1" aria-label="Later letter">+</button></div>
+    <div class="opt"><span>Highest number</span><button data-m="maxN" data-d="-10" aria-label="Ten fewer">−10</button><button data-m="maxN" data-d="-1" aria-label="One fewer">−</button><b id="mn"></b><button data-m="maxN" data-d="1" aria-label="One more">+</button><button data-m="maxN" data-d="10" aria-label="Ten more">+10</button></div>
+    <button id="done">Done</button>
+  </div>
+  <div id="big" class="screen" role="img" hidden><canvas></canvas><div id="hint">Double tap to go back</div></div>
+</div></div>
+<script>
+{
+const $ = id => document.getElementById(id), KEY = 'tune-caller';
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// l is the current letter (0 = #, for titles that start with a number; 1 = A) and n the number; maxL and maxN are the ends of the rows
+const s = { l: 0, n: 1, maxL: 26, maxN: 20, big: false };
+try { Object.assign(s, JSON.parse(localStorage.getItem(KEY)) || {}); } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+const letter = i => i ? String.fromCharCode(64 + i) : '#';
+const MIN = { l: 0, n: 1 };
+let turned = false, W = 0, H = 0, shownAt = 0, lastTap = null, hintTimer;
+
+// Every letter always shows, with the type sized to fit. Only a long number range (past about 30) skips labels.
+function strip(e, v, lo, m, name) {
+  const w = W - 16, count = m - lo + 1, cell = w / count, digits = name === letter ? 1 : String(m).length;
+  const size = clamp(cell * .8 / (digits > 1 ? digits * .62 : .8), 13, 22), need = size * .62 * digits + 3;
+  const every = digits === 1 ? 1 : [1, 2, 5, 10, 20, 50, 100].find(k => k * cell >= need + (k > 1 ? 8 : 0)) || 100;
+  let h = '';
+  for (let i = lo; i <= m; i++) {
+    const on = i === v, wide = on ? Math.max(cell, need) : cell;
+    if (!on && every > 1 && (i !== lo && (i % every || (i - lo) * cell < need + 8) || Math.abs(i - v) * cell < need + 4)) continue;
+    const mid = (i - lo + .5) * cell, box = every > 1 ? Math.max(wide, need) : wide;
+    h += `<i class="${on ? 'on' : ''}" style="left:${clamp(mid - box / 2, 0, w - box)}px;width:${box}px;font-size:${size}px">${name(i)}</i>`;
+  }
+  e.firstElementChild.innerHTML = h;
+  const z = e.lastElementChild, tall = clamp(e.clientHeight - 54, 40, 96), zw = Math.max(tall, tall * .56 * String(name(v)).length + 14);
+  z.textContent = name(v);
+  z.style.cssText = `left:${clamp((v - lo + .5) * cell - zw / 2, 0, w - zw)}px;width:${zw}px;height:${tall}px;line-height:${tall}px;font-size:${tall * .86}px`;
+}
+
+function render() {
+  s.maxL = clamp(s.maxL, 2, 26); s.maxN = clamp(s.maxN, 2, 999);
+  s.l = clamp(s.l, 0, s.maxL); s.n = clamp(s.n, 1, s.maxN);
+  $('ml').textContent = letter(s.maxL); $('mn').textContent = s.maxN;
+  for (const [id, v, lo, m, t] of [['L', s.l, MIN.l, s.maxL, letter(s.l)], ['N', s.n, MIN.n, s.maxN, s.n]]) {
+    const e = $(id);
+    strip(e, v, lo, m, id === 'L' ? letter : String);
+    e.setAttribute('aria-valuemin', lo); e.setAttribute('aria-valuemax', m); e.setAttribute('aria-valuenow', v); e.setAttribute('aria-valuetext', t);
+  }
+  save();
+}
+
+// Fill the screen: the text is stretched (within reason) so it uses the height as well as the width
+function draw() {
+  const c = $('big').querySelector('canvas'), d = devicePixelRatio || 1, g = c.getContext('2d');
+  c.width = W * d; c.height = H * d;
+  const parts = [[letter(s.l), '#ffd60a'], [String(s.n), '#fff']];
+  g.font = '800 200px -apple-system,BlinkMacSystemFont,system-ui,"Helvetica Neue",Arial,sans-serif';
+  const m = parts.map(p => g.measureText(p[0])), gap = 14;
+  const w = m[0].width + gap + m[1].width;
+  const up = Math.max(...m.map(x => x.actualBoundingBoxAscent)), dn = Math.max(...m.map(x => x.actualBoundingBoxDescent));
+  let sx = W * .96 / w, sy = H * .9 / (up + dn);
+  sy = Math.min(sy, sx * 1.5); sx = Math.min(sx, sy * 1.15);
+  g.setTransform(sx * d, 0, 0, sy * d, (W - w * sx) / 2 * d, (H / 2 + (up - dn) / 2 * sy) * d);
+  let x = 0;
+  parts.forEach((p, i) => { g.fillStyle = p[1]; g.fillText(p[0], x, 0); x += m[i].width + gap; });
+  $('big').setAttribute('aria-label', letter(s.l) + s.n);
+}
+
+function layout() {
+  const r = $('safe').getBoundingClientRect(), a = $('app').style;
+  turned = r.height > r.width;
+  W = turned ? r.height : r.width; H = turned ? r.width : r.height;
+  a.width = W + 'px'; a.height = H + 'px';
+  a.transform = turned ? `translateX(${H}px) rotate(90deg)` : 'none';
+  render();
+  if (s.big) draw();
+}
+
+function show(on) {
+  s.big = on; save(); lastTap = null; shownAt = performance.now();
+  $('pick').hidden = on; $('big').hidden = !on; if (!on) render();
+  clearTimeout(hintTimer); $('hint').hidden = !on;
+  if (on) { draw(); hintTimer = setTimeout(() => $('hint').hidden = true, 2500); }
+}
+
+for (const [id, k, mk] of [['L', 'l', 'maxL'], ['N', 'n', 'maxN']]) {
+  const e = $(id);
+  const move = ev => {
+    const r = e.getBoundingClientRect();
+    const p = turned ? (ev.clientY - r.top) / r.height : (ev.clientX - r.left) / r.width;
+    s[k] = clamp(MIN[k] + Math.floor(p * (s[mk] - MIN[k] + 1)), MIN[k], s[mk]); render();
+  };
+  let held = null;
+  e.addEventListener('pointerdown', ev => { if (held !== null) return; held = ev.pointerId; try { e.setPointerCapture(held); } catch {} move(ev); });
+  e.addEventListener('pointermove', ev => { if (ev.pointerId === held) move(ev); });
+  for (const t of ['pointerup', 'pointercancel']) e.addEventListener(t, ev => { if (ev.pointerId === held) held = null; });
+  e.addEventListener('keydown', ev => {
+    const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key];
+    if (d) { ev.preventDefault(); s[k] += d; render(); }
+  });
+}
+for (const b of document.querySelectorAll('[data-m]')) b.addEventListener('click', () => { s[b.dataset.m] += +b.dataset.d; render(); });
+$('show').addEventListener('click', () => { show(true); awake(); });
+$('range').addEventListener('click', () => { $('pick').hidden = true; $('set').hidden = false; });
+$('done').addEventListener('click', () => { $('set').hidden = true; $('pick').hidden = false; render(); });
+
+// Two quick taps close together go back. A single stray touch does nothing.
+$('big').addEventListener('pointerdown', ev => {
+  const now = performance.now();
+  if (now - shownAt < 400) return;                       // bounce from pressing Show
+  if (lastTap && now - lastTap.t < 450 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 90) {
+    lastTap = null; setTimeout(() => show(false), 60);
+  } else lastTap = { t: now, x: ev.clientX, y: ev.clientY };
+});
+// Stop iPhone double-tap zoom, scrolling and pinching
+$('big').addEventListener('touchend', e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+// Keep the screen on where the browser allows it
+let lock = null;
+async function awake() {
+  if (lock || document.visibilityState !== 'visible' || !navigator.wakeLock) return;
+  try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } catch {}
+}
+document.addEventListener('visibilitychange', awake);
+document.addEventListener('pointerup', awake);
+
+// On the GitHub site, reuse Vocal Loop's service worker so this page also opens without a signal
+if (location.hostname.endsWith('github.io') && 'serviceWorker' in navigator) {
+  const keep = () => fetch(location.pathname).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', keep);
+  navigator.serviceWorker.register('./sw.js').then(() => { if (navigator.serviceWorker.controller) keep(); }).catch(() => {});
+}
+
+const sizeWatch = new ResizeObserver(layout); sizeWatch.observe($('safe'));
+layout(); if (s.big) show(true);
+}
+</script>
+</body>
+</html>
